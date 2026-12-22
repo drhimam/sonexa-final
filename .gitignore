@@ -64,7 +64,6 @@ chainlit.md
 
 # Local workspace and generated project data
 .gitconfig
-.emergent/
 /memory/
 /plan/
 /test_reports/
@@ -90,8 +89,6 @@ memory/test_credentials.md
 # Mobile development
 android-sdk/
 
-# overlay black-box crash/user-report dumps — session data, never history
-**/.emergent/recordings/
 frontend/node_modules/.cache/default-development/9.pack
 frontend/node_modules/.cache/default-development/12.pack
 frontend/node_modules/.cache/default-development/13.pack
