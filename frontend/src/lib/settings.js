@@ -1,6 +1,6 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
-import { providerVaultRequest } from "./auth";
+import { accountSettingsRequest, providerVaultRequest } from "./auth";
 import { decryptProviderVault, encryptProviderVault, encryptWithVaultKey } from "./providerVault";
 import { localSettingsPayload, PROVIDER_SETTING_KEYS } from "./settingsStorage";
 
@@ -30,10 +30,13 @@ export const DEFAULTS = {
     showTimestamps: true,
     autoScroll: true,
     defaultFolderId: "",
+    theme: "dark",
   },
 };
 
 const isObj = (value) => value && typeof value === "object" && !Array.isArray(value);
+const ACCOUNT_THEMES = ["dark", "light", "abyss"];
+const ACCOUNT_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2];
 const merge = (base, value) => {
   const result = { ...base };
   for (const key in value || {}) {
@@ -51,6 +54,29 @@ function providerSettingsFrom(value) {
 
 function hasProviderSettings(value) {
   return PROVIDER_KEYS.some((key) => JSON.stringify(value?.[key]) !== JSON.stringify(DEFAULTS[key]));
+}
+
+export function accountSettingsSnapshot(settings) {
+  const prefs = merge(DEFAULTS.prefs, settings.prefs || {});
+  const profile = settings.profile || {};
+  return {
+    preferences: {
+      autoTranscribe: prefs.autoTranscribe === true,
+      autoGenerate: prefs.autoGenerate === true,
+      defaultTemplate: typeof prefs.defaultTemplate === "string" ? prefs.defaultTemplate.slice(0, 120) : DEFAULTS.prefs.defaultTemplate,
+      playbackRate: ACCOUNT_PLAYBACK_RATES.includes(Number(prefs.playbackRate)) ? Number(prefs.playbackRate) : DEFAULTS.prefs.playbackRate,
+      confirmDelete: prefs.confirmDelete === true,
+      showTimestamps: prefs.showTimestamps === true,
+      autoScroll: prefs.autoScroll === true,
+      theme: ACCOUNT_THEMES.includes(prefs.theme) ? prefs.theme : DEFAULTS.prefs.theme,
+    },
+    profile: {
+      name: typeof profile.name === "string" ? profile.name.trim().slice(0, 100) : "",
+      company: typeof profile.company === "string" ? profile.company.trim().slice(0, 120) : "",
+      role: typeof profile.role === "string" ? profile.role.trim().slice(0, 120) : "",
+      timezone: typeof profile.timezone === "string" ? profile.timezone.trim().slice(0, 100) : "",
+    },
+  };
 }
 
 function readInitialSettings() {
@@ -82,11 +108,26 @@ export function SettingsProvider({ children }) {
   const [vaultError, setVaultError] = useState("");
   const [saveStatus, setSaveStatus] = useState("idle");
   const [saveError, setSaveError] = useState("");
+  const [accountSyncStatus, setAccountSyncStatus] = useState("signed-out");
+  const [accountSyncError, setAccountSyncError] = useState("");
+  const [accountSaveStatus, setAccountSaveStatus] = useState("idle");
+  const [accountSaveError, setAccountSaveError] = useState("");
+  const [accountSyncRevision, setAccountSyncRevision] = useState(0);
   const activeUserId = useRef(null);
   const lastSavedProviders = useRef("");
   const saveQueue = useRef(Promise.resolve());
   const lastActivity = useRef(Date.now());
   const loadedUserId = useRef(null);
+  const activeAccountId = useRef(null);
+  const loadedAccountId = useRef(null);
+  const lastAccountId = useRef(null);
+  const lastSavedAccountSettings = useRef("");
+  const accountSaveQueue = useRef(Promise.resolve());
+  const settingsRef = useRef(settings);
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
   useEffect(() => {
     try {
@@ -97,6 +138,97 @@ export function SettingsProvider({ children }) {
       setVaultError(`Browser settings could not be saved: ${error.message}`);
     }
   }, [legacyProviders, settings]);
+
+  const saveAccountSnapshot = useCallback((snapshot, accountId) => {
+    const snapshotJson = JSON.stringify(snapshot);
+    const save = accountSaveQueue.current.catch(() => {}).then(async () => {
+      if (activeAccountId.current !== accountId || loadedAccountId.current !== accountId) return;
+      if (snapshotJson === lastSavedAccountSettings.current) return;
+      if (activeAccountId.current === accountId) {
+        setAccountSaveStatus("saving");
+        setAccountSaveError("");
+      }
+      await accountSettingsRequest("PUT", snapshot);
+      lastSavedAccountSettings.current = snapshotJson;
+      if (activeAccountId.current === accountId) setAccountSaveStatus("saved");
+    }).catch((error) => {
+      if (activeAccountId.current === accountId) {
+        setAccountSaveStatus("error");
+        setAccountSaveError(error.message);
+      }
+      throw error;
+    });
+    accountSaveQueue.current = save;
+    return save;
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      activeAccountId.current = null;
+      loadedAccountId.current = null;
+      setAccountSyncStatus("signed-out");
+      setAccountSyncError("");
+      setAccountSaveStatus("idle");
+      setAccountSaveError("");
+      lastSavedAccountSettings.current = "";
+      return undefined;
+    }
+    if (authStatus !== "signed-in" || loadedAccountId.current === user.id) return undefined;
+
+    const accountId = user.id;
+    activeAccountId.current = accountId;
+    if (lastAccountId.current && lastAccountId.current !== accountId) {
+      const current = settingsRef.current;
+      const reset = {
+        ...current,
+        prefs: { ...DEFAULTS.prefs, defaultFolderId: current.prefs.defaultFolderId },
+        profile: { ...DEFAULTS.profile, email: user.email },
+      };
+      settingsRef.current = reset;
+      setSettings(reset);
+      lastSavedAccountSettings.current = "";
+    }
+    lastAccountId.current = accountId;
+    setAccountSyncStatus("loading");
+    setAccountSyncError("");
+    setAccountSaveStatus("idle");
+    setAccountSaveError("");
+    let cancelled = false;
+
+    accountSettingsRequest("GET").then(async ({ settings: saved }) => {
+      if (cancelled) return;
+      if (saved) {
+        const current = settingsRef.current;
+        const next = {
+          ...current,
+          prefs: { ...current.prefs, ...saved.preferences },
+          profile: { ...current.profile, ...saved.profile, email: user.email },
+        };
+        settingsRef.current = next;
+        setSettings(next);
+        lastSavedAccountSettings.current = JSON.stringify(accountSettingsSnapshot(next));
+      } else {
+        const current = settingsRef.current;
+        const next = { ...current, profile: { ...current.profile, email: user.email } };
+        const snapshot = accountSettingsSnapshot(next);
+        await accountSettingsRequest("PUT", snapshot);
+        if (cancelled) return;
+        settingsRef.current = next;
+        setSettings(next);
+        lastSavedAccountSettings.current = JSON.stringify(snapshot);
+      }
+      loadedAccountId.current = accountId;
+      setAccountSyncStatus("ready");
+    }).catch((error) => {
+      if (cancelled) return;
+      setAccountSyncError(error.message);
+      setAccountSyncStatus("error");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountSyncRevision, authStatus, user]);
 
   useEffect(() => {
     if (!user) {
@@ -184,6 +316,35 @@ export function SettingsProvider({ children }) {
     }, 500);
     return () => clearTimeout(timer);
   }, [providerSnapshotJson, saveProviderSnapshot, user, vaultKey, vaultSalt, vaultStatus]);
+
+  const accountSnapshot = accountSettingsSnapshot(settings);
+  const accountSnapshotJson = JSON.stringify(accountSnapshot);
+  useEffect(() => {
+    if (accountSyncStatus !== "ready" || !user || loadedAccountId.current !== user.id) return undefined;
+    if (accountSnapshotJson === lastSavedAccountSettings.current) return undefined;
+    const snapshot = JSON.parse(accountSnapshotJson);
+    const accountId = user.id;
+    const timer = setTimeout(() => {
+      saveAccountSnapshot(snapshot, accountId).catch(() => {});
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [accountSnapshotJson, accountSyncStatus, saveAccountSnapshot, user]);
+
+  const reloadAccountSettings = useCallback(() => {
+    if (!user) return;
+    loadedAccountId.current = null;
+    setAccountSyncRevision((revision) => revision + 1);
+  }, [user]);
+
+  const retryAccountSave = useCallback(() => {
+    if (!user || accountSyncStatus !== "ready") return Promise.resolve();
+    return saveAccountSnapshot(accountSettingsSnapshot(settingsRef.current), user.id);
+  }, [accountSyncStatus, saveAccountSnapshot, user]);
+
+  const flushAccountSettings = useCallback(async () => {
+    if (!user || accountSyncStatus !== "ready") return;
+    await saveAccountSnapshot(accountSettingsSnapshot(settingsRef.current), user.id);
+  }, [accountSyncStatus, saveAccountSnapshot, user]);
 
   const getPasswordRoot = useCallback(async (password) => {
     if (passwordRoot?.accountId === user?.id) return passwordRoot.bytes;
@@ -343,6 +504,15 @@ export function SettingsProvider({ children }) {
       settings,
       update,
       replace,
+      accountSync: {
+        status: accountSyncStatus,
+        error: accountSyncError,
+        saveStatus: accountSaveStatus,
+        saveError: accountSaveError,
+        reload: reloadAccountSettings,
+        retry: retryAccountSave,
+        flush: flushAccountSettings,
+      },
       providerVault: {
         status: vaultStatus,
         hasLegacySettings: Boolean(legacyProviders),

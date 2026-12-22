@@ -482,6 +482,82 @@ async function deleteProviderVault(request, env) {
   return json({ deleted: true });
 }
 
+async function readAccountSettings(request, env) {
+  const user = await getUserBySession(request, env);
+  if (!user) return error("Sign in to continue.", 401, "not_signed_in");
+  const row = await env.DB.prepare(
+    "SELECT preferences_json, profile_json FROM account_settings WHERE user_id = ?",
+  ).bind(user.id).first();
+  return json({
+    settings: row ? {
+      preferences: JSON.parse(row.preferences_json),
+      profile: { ...JSON.parse(row.profile_json), email: user.email },
+    } : null,
+    user: { id: user.id, name: user.display_name, email: user.email },
+  });
+}
+
+async function writeAccountSettings(request, env) {
+  const user = await getUserBySession(request, env);
+  if (!user) return error("Sign in to continue.", 401, "not_signed_in");
+  const body = await readBody(request);
+  const preferences = body?.preferences;
+  const profile = body?.profile;
+  const validTheme = ["dark", "light", "abyss"].includes(preferences?.theme);
+  const validPlaybackRate = [0.75, 1, 1.25, 1.5, 2].includes(preferences?.playbackRate);
+  if (
+    !preferences || typeof preferences !== "object" || Array.isArray(preferences) ||
+    typeof preferences.autoTranscribe !== "boolean" ||
+    typeof preferences.autoGenerate !== "boolean" ||
+    typeof preferences.defaultTemplate !== "string" || preferences.defaultTemplate.length > 120 ||
+    !validPlaybackRate ||
+    typeof preferences.confirmDelete !== "boolean" ||
+    typeof preferences.showTimestamps !== "boolean" ||
+    typeof preferences.autoScroll !== "boolean" ||
+    !validTheme
+  ) {
+    return error("The account preferences are invalid.");
+  }
+  const validProfileField = (value, maximum) => typeof value === "string" && value.length <= maximum;
+  if (
+    !profile || typeof profile !== "object" || Array.isArray(profile) ||
+    !validProfileField(profile.name, 100) ||
+    !validProfileField(profile.company, 120) ||
+    !validProfileField(profile.role, 120) ||
+    !validProfileField(profile.timezone, 100)
+  ) {
+    return error("The account profile is invalid.");
+  }
+  const savedPreferences = {
+    autoTranscribe: preferences.autoTranscribe,
+    autoGenerate: preferences.autoGenerate,
+    defaultTemplate: preferences.defaultTemplate,
+    playbackRate: preferences.playbackRate,
+    confirmDelete: preferences.confirmDelete,
+    showTimestamps: preferences.showTimestamps,
+    autoScroll: preferences.autoScroll,
+    theme: preferences.theme,
+  };
+  const savedProfile = {
+    name: profile.name.trim(),
+    company: profile.company.trim(),
+    role: profile.role.trim(),
+    timezone: profile.timezone.trim(),
+  };
+  const now = Date.now();
+  await env.DB.prepare(
+    "INSERT INTO account_settings (user_id, preferences_json, profile_json, updated_at) VALUES (?, ?, ?, ?) " +
+    "ON CONFLICT(user_id) DO UPDATE SET preferences_json = excluded.preferences_json, " +
+    "profile_json = excluded.profile_json, updated_at = excluded.updated_at",
+  ).bind(user.id, JSON.stringify(savedPreferences), JSON.stringify(savedProfile), now).run();
+  return json({
+    settings: {
+      preferences: savedPreferences,
+      profile: { ...savedProfile, email: user.email },
+    },
+  });
+}
+
 async function signOut(request, env) {
   const user = await getUserBySession(request, env);
   if (user) {
@@ -501,6 +577,11 @@ export async function onRequest({ request, env }) {
       if (method === "GET") return await readProviderVault(request, env);
       if (method === "PUT") return await writeProviderVault(request, env);
       if (method === "DELETE") return await deleteProviderVault(request, env);
+      return error("Method not allowed.", 405);
+    }
+    if (route === "/api/auth/settings") {
+      if (method === "GET") return await readAccountSettings(request, env);
+      if (method === "PUT") return await writeAccountSettings(request, env);
       return error("Method not allowed.", 405);
     }
     if (method === "GET" && route === "/api/auth/me") return await currentUser(request, env);

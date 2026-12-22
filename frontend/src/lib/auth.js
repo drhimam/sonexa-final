@@ -41,3 +41,13 @@ export async function providerVaultRequest(method, value) {
   });
   return readResponse(response);
 }
+
+export async function accountSettingsRequest(method, value) {
+  const response = await fetch("/api/auth/settings", {
+    method,
+    credentials: "same-origin",
+    headers: { Accept: "application/json", ...(value ? { "Content-Type": "application/json" } : {}) },
+    ...(value ? { body: JSON.stringify(value) } : {}),
+  });
+  return readResponse(response);
+}

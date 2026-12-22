@@ -5,18 +5,34 @@ import { db } from "@/lib/db";
 import { BUILTIN_TEMPLATES } from "@/lib/templates";
 import { useSettings } from "@/lib/settings";
 import { Panel, Row } from "./Panel";
+import { AccountSyncNotice } from "./AccountSyncNotice";
 
 const SHORTCUTS = [["N", "New session"], ["Space", "Play / pause audio in a session"], ["Enter", "Send chat message"], ["Shift + Enter", "New line in chat"]];
 
 export function PreferencesSettings() {
-  const { settings, update } = useSettings();
+  const { settings, update, accountSync } = useSettings();
   const p = settings.prefs;
   const set = (k) => (v) => update("prefs", { [k]: v });
   const folders = useLiveQuery(() => db.folders.orderBy("name").toArray(), [], []);
   const custom = useLiveQuery(() => db.templates.toArray(), [], []);
 
+  if (accountSync.status !== "ready") return <AccountSyncNotice accountSync={accountSync} blocking />;
+
   return (
     <>
+      <AccountSyncNotice accountSync={accountSync} />
+      <Panel title="Appearance" description="Choose the theme used across your workspace." testId="prefs-appearance-panel">
+        <Row title="Page theme" hint="Your choice is saved to your account and applies when you sign in on another device.">
+          <Select value={p.theme || "dark"} onValueChange={set("theme")}>
+            <SelectTrigger className="w-40" data-testid="pref-theme-select"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="dark">Dark</SelectItem>
+              <SelectItem value="light">Light</SelectItem>
+              <SelectItem value="abyss">Abyss</SelectItem>
+            </SelectContent>
+          </Select>
+        </Row>
+      </Panel>
       <Panel title="Workflow" description="Automate the busywork after every recording." testId="prefs-workflow-panel">
         <Row title="Auto-transcribe" hint="Start transcription as soon as a recording, upload or link is saved.">
           <Switch checked={p.autoTranscribe} onCheckedChange={set("autoTranscribe")} data-testid="pref-auto-transcribe-switch" />
@@ -24,8 +40,8 @@ export function PreferencesSettings() {
         <Row title="Auto-generate document" hint="Create your default document right after transcription.">
           <Switch checked={p.autoGenerate} onCheckedChange={set("autoGenerate")} data-testid="pref-auto-generate-switch" />
         </Row>
-        <Row title="Default document template">
-          <Select value={p.defaultTemplate} onValueChange={set("defaultTemplate")}>
+        <Row title="Default document template" hint="Custom template definitions remain on this device.">
+          <Select value={([...BUILTIN_TEMPLATES, ...custom].some((t) => t.id === p.defaultTemplate) ? p.defaultTemplate : "brief")} onValueChange={set("defaultTemplate")}>
             <SelectTrigger className="w-52" data-testid="pref-default-template-select"><SelectValue /></SelectTrigger>
             <SelectContent>{[...BUILTIN_TEMPLATES, ...custom].map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
           </Select>

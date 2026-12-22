@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { NewSessionProvider, useNewSession } from "@/components/session/NewSessionContext";
 import { SearchProvider } from "@/components/search/SearchContext";
+import { useSettings } from "@/lib/settings";
 
 const isTyping = (e) => ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) || e.target.isContentEditable;
 
@@ -23,6 +24,16 @@ function Shortcuts() {
 }
 
 export default function AppShell() {
+  const { settings } = useSettings();
+  const theme = ["dark", "light", "abyss"].includes(settings.prefs.theme) ? settings.prefs.theme : "dark";
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    return () => {
+      if (document.documentElement.dataset.theme === theme) delete document.documentElement.dataset.theme;
+    };
+  }, [theme]);
+
   return (
     <NewSessionProvider>
       <SearchProvider>

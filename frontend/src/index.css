@@ -45,6 +45,93 @@ code, .font-mono {
   }
 }
 
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --secondary: 210 40% 94%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 94%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 214 32% 91%;
+  --accent-foreground: 222 47% 11%;
+  --border: 214 32% 86%;
+  --input: 214 32% 86%;
+}
+
+html[data-theme="light"] body {
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .bg-\[\#0B0D12\] { background-color: #f8fafc !important; }
+html[data-theme="light"] .bg-\[\#0E1118\] { background-color: #f1f5f9 !important; }
+html[data-theme="light"] .bg-\[\#12151E\] { background-color: #ffffff !important; }
+html[data-theme="light"] .bg-\[\#12151E\]\/90 { background-color: rgb(255 255 255 / 90%) !important; }
+html[data-theme="light"] .bg-\[\#12151E\]\/60 { background-color: rgb(255 255 255 / 60%) !important; }
+html[data-theme="light"] .bg-\[\#1A1E2B\],
+html[data-theme="light"] .bg-\[\#1a1e2b\] { background-color: #f1f5f9 !important; }
+html[data-theme="light"] .bg-\[\#24293A\] { background-color: #e2e8f0 !important; }
+html[data-theme="light"] .border-\[\#2E3548\] { border-color: #cbd5e1 !important; }
+html[data-theme="light"] .border-\[\#1f2433\],
+html[data-theme="light"] .border-\[\#1a1e2b\] { border-color: #e2e8f0 !important; }
+html[data-theme="light"] .text-white:not(svg):not([class*="bg-"]) { color: #0f172a !important; }
+html[data-theme="light"] .text-slate-100 { color: #1e293b !important; }
+html[data-theme="light"] .text-slate-200 { color: #334155 !important; }
+html[data-theme="light"] .text-slate-300 { color: #475569 !important; }
+html[data-theme="light"] .text-slate-400 { color: #64748b !important; }
+html[data-theme="light"] .text-slate-500 { color: #64748b !important; }
+html[data-theme="light"] .text-slate-600 { color: #94a3b8 !important; }
+html[data-theme="light"] .text-rose-200 { color: #9f1239 !important; }
+html[data-theme="light"] .text-emerald-400 { color: #047857 !important; }
+html[data-theme="light"] .hover\:bg-\[\#12151E\]:hover { background-color: #e2e8f0 !important; }
+html[data-theme="light"] .hover\:bg-\[\#1A1E2B\]:hover { background-color: #e2e8f0 !important; }
+html[data-theme="light"] .hover\:bg-\[\#24293A\]:hover { background-color: #cbd5e1 !important; }
+html[data-theme="light"] .doc-md { color: #334155; }
+html[data-theme="light"] .doc-md h1,
+html[data-theme="light"] .doc-md h2,
+html[data-theme="light"] .doc-md h3,
+html[data-theme="light"] .doc-md th { color: #0f172a; }
+html[data-theme="light"] .doc-md strong { color: #1e293b; }
+html[data-theme="light"] .doc-md blockquote { color: #475569; }
+html[data-theme="light"] .doc-md code,
+html[data-theme="light"] .doc-md th { background: #f1f5f9; }
+html[data-theme="light"] .doc-md th,
+html[data-theme="light"] .doc-md td { border-color: #cbd5e1; }
+html[data-theme="light"] .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; }
+
+html[data-theme="abyss"] {
+  color-scheme: dark;
+  --background: 224 56% 5%;
+  --foreground: 214 32% 91%;
+  --card: 222 52% 8%;
+  --card-foreground: 214 32% 91%;
+  --popover: 221 48% 11%;
+  --popover-foreground: 214 32% 91%;
+  --secondary: 221 48% 11%;
+  --secondary-foreground: 214 32% 91%;
+  --muted: 220 42% 15%;
+  --muted-foreground: 215 20% 68%;
+  --accent: 220 42% 15%;
+  --accent-foreground: 214 32% 91%;
+  --border: 219 40% 22%;
+  --input: 219 40% 22%;
+}
+
+html[data-theme="abyss"] body { background: #050914; }
+html[data-theme="abyss"] .bg-\[\#0B0D12\] { background-color: #050914 !important; }
+html[data-theme="abyss"] .bg-\[\#0E1118\] { background-color: #080f1d !important; }
+html[data-theme="abyss"] .bg-\[\#12151E\] { background-color: #0b1323 !important; }
+html[data-theme="abyss"] .bg-\[\#1A1E2B\],
+html[data-theme="abyss"] .bg-\[\#1a1e2b\] { background-color: #121f35 !important; }
+html[data-theme="abyss"] .bg-\[\#24293A\] { background-color: #1c2c48 !important; }
+html[data-theme="abyss"] .border-\[\#2E3548\] { border-color: #263955 !important; }
+html[data-theme="abyss"] .border-\[\#1f2433\],
+html[data-theme="abyss"] .border-\[\#1a1e2b\] { border-color: #17243a !important; }
+
 @layer base {
   * {
     @apply border-border;
