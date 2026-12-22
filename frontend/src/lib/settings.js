@@ -45,6 +45,11 @@ const Ctx = createContext(null);
 
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState(loadSettings);
+  const replace = useCallback((value) => {
+    const next = merge(DEFAULTS, isObj(value) ? value : {});
+    localStorage.setItem(KEY, JSON.stringify(next));
+    setSettings(next);
+  }, []);
   const update = useCallback((path, patch) => {
     setSettings((prev) => {
       const next = structuredClone(prev);
@@ -55,7 +60,7 @@ export function SettingsProvider({ children }) {
       return next;
     });
   }, []);
-  return createElement(Ctx.Provider, { value: { settings, update } }, children);
+  return createElement(Ctx.Provider, { value: { settings, update, replace } }, children);
 }
 
 export const useSettings = () => useContext(Ctx);

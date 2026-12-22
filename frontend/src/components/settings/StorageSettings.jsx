@@ -21,7 +21,7 @@ function Metric({ label, value, testId }) {
 }
 
 export function StorageSettings() {
-  const { settings } = useSettings();
+  const { settings, replace } = useSettings();
   const [est, setEst] = useState(null);
   const [persisted, setPersisted] = useState(null);
   const [withAudio, setWithAudio] = useState(true);
@@ -62,11 +62,16 @@ export function StorageSettings() {
   };
 
   const importDb = async (file) => {
+    setBusy(true);
     try {
       const r = await restoreBackup(await file.text());
-      toast.success(`Restored ${r.folders} folders, ${r.sessions} sessions, ${r.documents} documents`);
+      if (r.settings) replace(r.settings);
+      toast.success(`Restored ${r.folders} folders, ${r.sessions} sessions, ${r.documents} documents and ${r.audio} media files`);
     } catch (e) {
       toast.error(e.message);
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
   };
 
@@ -104,16 +109,19 @@ export function StorageSettings() {
         </div>
       </Panel>
 
-      <Panel title="Backup & restore" description="Export a full copy of your database as a single JSON file. Keep it safe — or sync it to your own cloud." testId="backup-panel">
-        <Row title="Include audio files" hint="Larger file, but a complete restore on any device.">
+      <Panel title="Local export & import" description="Export or restore your Sonexa data, including recordings, imported media, transcripts, documents, chats, templates and settings." testId="backup-panel">
+        <Row title="Include recordings and imported media" hint="Turn this on for a complete backup. Media makes the export file larger.">
           <Switch checked={withAudio} onCheckedChange={setWithAudio} data-testid="backup-include-audio-switch" />
         </Row>
+        <p className="mt-3 text-xs text-amber-200/80">Backup files include saved settings and API keys. Keep exported files private.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button onClick={exportDb} disabled={busy} className="bg-indigo-600 hover:bg-indigo-500" data-testid="export-db-backup-btn">
-            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}Export Database Backup
+            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}{withAudio ? "Export complete backup" : "Export backup without media"}
           </Button>
-          <Button variant="secondary" onClick={() => fileRef.current?.click()} data-testid="import-db-backup-btn"><Upload className="mr-2 h-4 w-4" />Restore from file</Button>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files?.[0] && importDb(e.target.files[0])} data-testid="import-db-backup-input" />
+          <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={busy} data-testid="import-db-backup-btn">
+            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Restore from backup file
+          </Button>
+          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && importDb(e.target.files[0])} data-testid="import-db-backup-input" />
         </div>
       </Panel>
 

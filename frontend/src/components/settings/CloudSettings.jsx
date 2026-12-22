@@ -63,7 +63,7 @@ function CloudCard({ id, name, logo, blurb, cfg, onToggle, onBackup, onRestore, 
 const Code = ({ children }) => <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 font-mono text-[11px] text-indigo-200">{children}</code>;
 
 export function CloudSettings() {
-  const { settings, update } = useSettings();
+  const { settings, update, replace } = useSettings();
   const c = settings.cloud;
   const origin = window.location.origin;
   const backupJson = () => buildBackup({ includeAudio: c.includeAudio, settings });
@@ -73,7 +73,8 @@ export function CloudSettings() {
   };
   const restored = async (text) => {
     const r = await restoreBackup(text);
-    toast.success(`Restored ${r.sessions} sessions and ${r.documents} documents`);
+    if (r.settings) replace(r.settings);
+    toast.success(`Restored ${r.sessions} sessions, ${r.documents} documents and ${r.audio} media files`);
   };
 
   useEffect(() => {
@@ -130,7 +131,7 @@ export function CloudSettings() {
 
   return (
     <>
-      <Panel title="Cloud Integration Manager" description="Optional. Sync an encrypted-in-transit backup to storage you own. Tokens stay in this browser; Sonexa never sees your files." testId="cloud-manager-panel">
+      <Panel title="Cloud Integration Manager" description="Optional. Backups go directly to storage you own. They include your saved settings and API keys; protect access to your cloud account. Sonexa never receives your files." testId="cloud-manager-panel">
         <Row title="Include audio in cloud backups" hint="Off keeps backups small (transcripts, docs, chats only).">
           <Switch checked={c.includeAudio} onCheckedChange={(v) => update("cloud", { includeAudio: v })} data-testid="cloud-include-audio-switch" />
         </Row>

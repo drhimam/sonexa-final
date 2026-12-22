@@ -8,7 +8,7 @@ const toDataUrl = (blob) =>
     fr.readAsDataURL(blob);
   });
 
-export async function buildBackup({ includeAudio, settings }) {
+export async function buildBackup({ includeAudio = true, settings } = {}) {
   const [folders, sessions, documents, messages, templates] = await Promise.all(
     ["folders", "sessions", "documents", "messages", "templates"].map((t) => db[t].toArray())
   );
@@ -16,12 +16,17 @@ export async function buildBackup({ includeAudio, settings }) {
   if (includeAudio) {
     for (const a of await db.audio.toArray()) audio.push({ sessionId: a.sessionId, mime: a.mime, name: a.name, size: a.size, peaks: a.peaks, data: await toDataUrl(a.blob) });
   }
-  return JSON.stringify({ app: "sonexa", version: 1, exportedAt: now(), includeAudio, folders, sessions, documents, messages, templates, audio });
+  return JSON.stringify({ app: "sonexa", version: 1, exportedAt: now(), includeAudio, settings, folders, sessions, documents, messages, templates, audio });
 }
 
 export async function restoreBackup(text) {
-  const d = JSON.parse(text);
-  if (d.app !== "sonexa") throw new Error("This is not a Sonexa backup file");
+  let d;
+  try {
+    d = JSON.parse(text);
+  } catch {
+    throw new Error("This file is not a valid Sonexa backup (invalid JSON).");
+  }
+  if (!d || d.app !== "sonexa") throw new Error("This is not a Sonexa backup file");
   const existing = Object.fromEntries((await db.folders.toArray()).map((f) => [f.name, f.id]));
   const remap = {};
   const folders = (d.folders || []).filter((f) => {
@@ -44,7 +49,15 @@ export async function restoreBackup(text) {
     await db.templates.bulkPut(d.templates || []);
     if (audio.length) await db.audio.bulkPut(audio);
   });
-  return { folders: d.folders?.length || 0, sessions: d.sessions?.length || 0, documents: d.documents?.length || 0 };
+  return {
+    folders: d.folders?.length || 0,
+    sessions: d.sessions?.length || 0,
+    documents: d.documents?.length || 0,
+    messages: d.messages?.length || 0,
+    templates: d.templates?.length || 0,
+    audio: audio.length,
+    settings: d.settings && typeof d.settings === "object" ? d.settings : null,
+  };
 }
 
 export async function clearAll() {
