@@ -30,3 +30,20 @@ export const REGISTER = {
 export const LOGOUT = {
 	button: 'logout-button',
 };
+
+export const VERIFY_EMAIL = {
+	status: 'verify-email-status',
+	resendEmailInput: 'verify-email-resend-input',
+	resendButton: 'verify-email-resend-button',
+};
+
+export const FORGOT_PASSWORD = {
+	emailInput: 'forgot-password-email-input',
+	submitButton: 'forgot-password-submit-button',
+};
+
+export const RESET_PASSWORD = {
+	passwordInput: 'reset-password-password-input',
+	passwordConfirmInput: 'reset-password-confirm-input',
+	submitButton: 'reset-password-submit-button',
+};

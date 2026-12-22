@@ -74,7 +74,7 @@ export function ChatPane({ session }) {
     const content = (text ?? input).trim();
     if (!content || pending !== null) return;
     if (!isConfigured(settings.chat)) {
-      toast.error("Set up an AI chat provider first", { action: { label: "Open settings", onClick: () => navigate("/settings/providers") } });
+      toast.error("Set up an AI chat provider first", { action: { label: "Open settings", onClick: () => navigate("/app/settings/providers") } });
       return;
     }
     setInput("");

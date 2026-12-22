@@ -96,7 +96,7 @@ export default function SessionPage() {
     const yt = Boolean(ytVideo);
     const cfg = yt ? settings.youtube : settings.transcription;
     if (yt ? !ytConfigured(cfg) : !isConfigured(cfg)) {
-      toast.error(yt ? "Connect your YouTube transcript key first" : "Set up a transcription provider first", { action: { label: "Open settings", onClick: () => navigate(yt ? "/settings/providers#youtube" : "/settings/providers") } });
+      toast.error(yt ? "Connect your YouTube transcript key first" : "Set up a transcription provider first", { action: { label: "Open settings", onClick: () => navigate(yt ? "/app/settings/providers#youtube" : "/app/settings/providers") } });
       return;
     }
     const tId = toast.loading(yt ? "Fetching transcript from YouTube…" : "Transcribing…");
@@ -152,7 +152,7 @@ export default function SessionPage() {
   if (session === null)
     return (
       <div className="p-10 text-sm text-slate-400" data-testid="session-not-found">
-        Session not found. <Link to="/" className="text-indigo-400">Back to workspace</Link>
+        Session not found. <Link to="/app" className="text-indigo-400">Back to workspace</Link>
       </div>
     );
 
@@ -170,7 +170,7 @@ export default function SessionPage() {
   return (
     <div className="mx-auto max-w-[1500px] px-6 py-6 lg:px-8" data-testid="session-page">
       <div className="flex flex-wrap items-center gap-3">
-        <Link to="/" className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300" data-testid="back-to-dashboard-link">
+        <Link to="/app" className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300" data-testid="back-to-dashboard-link">
           <ChevronLeft className="h-3.5 w-3.5" /> Workspace
         </Link>
         <span className="text-slate-700">/</span>
@@ -256,7 +256,7 @@ export default function SessionPage() {
         <TabsContent value="saved" className="mt-4 rounded-xl border border-[#2E3548] bg-[#12151E]"><SavedDocs sessionId={id} onOpen={(docId) => { setViewDocId(docId); setTab("document"); }} /></TabsContent>
       </Tabs>
 
-      <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Delete this session?" description="Audio, transcript, chat and documents will be permanently removed from this device." onConfirm={() => deleteSession(id).then(() => navigate("/"))} />
+      <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Delete this session?" description="Audio, transcript, chat and documents will be permanently removed from this device." onConfirm={() => deleteSession(id).then(() => navigate("/app"))} />
     </div>
   );
 }

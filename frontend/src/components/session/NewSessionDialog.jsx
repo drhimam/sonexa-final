@@ -162,7 +162,7 @@ export function NewSessionDialog({ open, onOpenChange, source: initialSource, fo
       .catch((e) => toast.error(`Import stopped: ${e.message}`, { id: tId }));
     setCreating(false);
     onOpenChange(false);
-    navigate(`/session/${sessions[0].id}`);
+    navigate(`/app/session/${sessions[0].id}`);
   };
 
   const submit = async () => {
@@ -188,7 +188,7 @@ export function NewSessionDialog({ open, onOpenChange, source: initialSource, fo
       if (ytInfo) await updateSession(s.id, { youtube: ytInfo, duration: ytInfo.duration });
       setCreating(false);
       onOpenChange(false);
-      navigate(`/session/${s.id}${source === "mic" || source === "system" ? "?record=1" : "?auto=1"}`);
+      navigate(`/app/session/${s.id}${source === "mic" || source === "system" ? "?record=1" : "?auto=1"}`);
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -253,7 +253,7 @@ export function NewSessionDialog({ open, onOpenChange, source: initialSource, fo
                 <div className="flex flex-col gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center">
                   <KeyRound className="h-5 w-5 shrink-0 text-amber-300" />
                   <p className="flex-1 text-sm text-amber-100">Add your Microsoft Application ID in Cloud Sync settings to choose a OneDrive file.</p>
-                  <Button variant="secondary" onClick={() => { onOpenChange(false); navigate("/settings/cloud"); }}>Open settings</Button>
+                  <Button variant="secondary" onClick={() => { onOpenChange(false); navigate("/app/settings/cloud"); }}>Open settings</Button>
                 </div>
               ) : (
                 <>
@@ -295,7 +295,7 @@ export function NewSessionDialog({ open, onOpenChange, source: initialSource, fo
             <div className="flex flex-col gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center" data-testid="youtube-key-guard">
               <KeyRound className="h-5 w-5 shrink-0 text-amber-300" />
               <p className="flex-1 text-sm text-amber-100">Connect your YouTube transcript key in Settings to transcribe YouTube links.</p>
-              <Button variant="secondary" onClick={() => { onOpenChange(false); navigate("/settings/providers#youtube"); }} data-testid="youtube-open-settings-btn">Open settings</Button>
+              <Button variant="secondary" onClick={() => { onOpenChange(false); navigate("/app/settings/providers#youtube"); }} data-testid="youtube-open-settings-btn">Open settings</Button>
             </div>
           )}
           {source === "youtube" && ytConfigured(settings.youtube) && (

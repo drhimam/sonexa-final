@@ -30,7 +30,7 @@ export default function SettingsPage() {
       <div className="mt-8 grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
         <nav className="flex gap-1 overflow-x-auto md:flex-col" data-testid="settings-nav">
           {TABS.map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => navigate(`/settings/${id}`)} data-testid={`settings-tab-${id}`} className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${active.id === id ? "bg-[#1A1E2B] text-white" : "text-slate-400 hover:bg-[#12151E] hover:text-slate-200"}`}>
+            <button key={id} onClick={() => navigate(`/app/settings/${id}`)} data-testid={`settings-tab-${id}`} className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${active.id === id ? "bg-[#1A1E2B] text-white" : "text-slate-400 hover:bg-[#12151E] hover:text-slate-200"}`}>
               <Icon className="h-4 w-4" />{label}
             </button>
           ))}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { NavLink, useLocation, useMatch } from "react-router-dom";
+import { NavLink, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { LayoutGrid, Settings, Plus, Search, FolderTree, LogIn } from "lucide-react";
+import { LayoutGrid, Settings, Plus, Search, FolderTree, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { useNewSession } from "@/components/session/NewSessionContext";
 import { useSearch } from "@/components/search/SearchContext";
@@ -10,8 +10,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import { db } from "@/lib/db";
 import { fmtTime } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
+import { useAuth } from "@/lib/AuthContext";
 
-const NAV = [{ to: "/", label: "Workspace", icon: LayoutGrid, end: true, id: "dashboard" }];
+const NAV = [{ to: "/app", label: "Workspace", icon: LayoutGrid, end: true, id: "dashboard" }];
 const navCls = ({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${isActive ? "bg-[#1A1E2B] text-white" : "text-slate-400 hover:bg-[#12151E] hover:text-slate-200"}`;
 
 function MobileSessionsDrawer() {
@@ -38,23 +39,33 @@ function MobileSessionsDrawer() {
 
 function UserBlock() {
   const { settings } = useSettings();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const p = settings.profile;
-  const initials = (p.name || "Guest").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const name = user?.name || p.name || "Account";
+  const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const logout = async () => {
+    try {
+      await signOut();
+      navigate("/");
+    } catch (e) {
+      toast.error(e.message);
+    }
+  };
   return (
     <div className="mt-4 space-y-1 border-t border-[#1f2433] pt-4" data-testid="sidebar-user-block">
-      <NavLink to="/settings/profile" className="flex items-center gap-3 rounded-lg px-1.5 py-1.5 hover:bg-[#12151E]" data-testid="sidebar-user-profile">
+      <NavLink to="/app/settings/profile" className="flex items-center gap-3 rounded-lg px-1.5 py-1.5 hover:bg-[#12151E]" data-testid="sidebar-user-profile">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 font-display text-xs font-bold text-white">{initials}</div>
         <div className="hidden min-w-0 lg:block">
-          <div className="truncate text-sm font-medium text-slate-100" data-testid="sidebar-user-name">{p.name || "Guest"}</div>
-          <div className="truncate text-[11px] text-slate-500">{p.email || "Not signed in"}</div>
+          <div className="truncate text-sm font-medium text-slate-100" data-testid="sidebar-user-name">{name}</div>
+          <div className="truncate text-[11px] text-slate-500">{user?.email}</div>
         </div>
       </NavLink>
-      <NavLink to="/settings" className={navCls} data-testid="nav-settings">
+      <NavLink to="/app/settings" className={navCls} data-testid="nav-settings">
         <Settings className="h-4 w-4 shrink-0" /><span className="hidden lg:inline">Settings</span>
       </NavLink>
-      <button onClick={() => toast("Account sign-in is coming soon — your data stays on this device meanwhile.")} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-[#12151E] hover:text-slate-200" data-testid="sidebar-login-btn">
-        <LogIn className="h-4 w-4 shrink-0" /><span className="hidden lg:inline">Log in</span>
-        <span className="ml-auto hidden rounded bg-[#1A1E2B] px-1.5 py-0.5 font-mono text-[9px] uppercase text-slate-500 lg:inline">Soon</span>
+      <button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-[#12151E] hover:text-slate-200" data-testid="logout-button">
+        <LogOut className="h-4 w-4 shrink-0" /><span className="hidden lg:inline">Sign out</span>
       </button>
     </div>
   );
@@ -64,7 +75,7 @@ const DOT = { draft: "bg-slate-500", audio: "bg-amber-400", transcribing: "bg-cy
 const FOLDER_KEY = "sonexa.sidebarFolder";
 
 function FolderSessions({ drawer }) {
-  const match = useMatch("/session/:id");
+  const match = useMatch("/app/session/:id");
   const activeId = match?.params.id;
   const folders = useLiveQuery(() => db.folders.orderBy("name").toArray(), [], []);
   const active = useLiveQuery(() => (activeId ? db.sessions.get(activeId) : null), [activeId]);
@@ -102,7 +113,7 @@ function FolderSessions({ drawer }) {
       </div>
       <div className="mt-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1 scroll-thin" data-testid="sidebar-session-list">
         {shown.map((s) => (
-          <NavLink key={s.id} to={`/session/${s.id}`} data-testid={`sidebar-session-${s.id}`}
+          <NavLink key={s.id} to={`/app/session/${s.id}`} data-testid={`sidebar-session-${s.id}`}
             className={({ isActive }) => `block rounded-md px-2.5 py-2 transition-colors ${isActive ? "bg-[#1A1E2B] text-white" : "text-slate-400 hover:bg-[#12151E] hover:text-slate-200"}`}>
             <div className="flex items-center gap-2">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[s.status] || DOT.draft}`} />

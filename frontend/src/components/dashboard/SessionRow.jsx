@@ -19,8 +19,8 @@ export function SessionRow({ session: s, folders, docs }) {
     <div
       role="button"
       tabIndex={0}
-      onClick={() => navigate(`/session/${s.id}`)}
-      onKeyDown={(e) => e.key === "Enter" && navigate(`/session/${s.id}`)}
+      onClick={() => navigate(`/app/session/${s.id}`)}
+      onKeyDown={(e) => e.key === "Enter" && navigate(`/app/session/${s.id}`)}
       className="group flex items-center gap-4 border-b border-[#1a1e2b] py-3 pl-12 pr-4 transition-colors last:border-0 hover:bg-[#1A1E2B]"
       data-testid={`session-row-${s.id}`}
     >

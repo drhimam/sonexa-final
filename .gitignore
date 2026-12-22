@@ -102,6 +102,7 @@ frontend/node_modules/.cache/default-development/4.pack
 .env
 .env.*
 *.env
+frontend/.dev.vars*
 credentials.json
 *.key
 .credentials

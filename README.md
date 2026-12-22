@@ -7,6 +7,8 @@ Live site: <https://sonexa.app/>
 ## Project layout
 
 - `frontend/` — React single-page application.
+- `frontend/functions/` — Cloudflare Pages account API.
+- `frontend/migrations/` — D1 schema migrations for account and security data.
 - `backend/` — FastAPI API used for stateless relay and YouTube transcript requests.
 
 ## Run the frontend locally
@@ -20,6 +22,8 @@ corepack yarn start
 
 The backend is a separate service and is not included in the Cloudflare Pages deployment. API-backed features require a reachable backend URL; configure `REACT_APP_BACKEND_URL` as a frontend build environment variable.
 
+The account API runs as Cloudflare Pages Functions. To run the frontend alone, use the CRA development server; sign-up, sign-in, and email flows require the Pages Functions runtime and a local D1 binding.
+
 ## Build for Cloudflare Pages
 
 Configure the Cloudflare Pages project with:
@@ -30,6 +34,41 @@ Configure the Cloudflare Pages project with:
 - Environment variable: `REACT_APP_BACKEND_URL` set to the deployed API base URL
 
 Without a backend URL, the static frontend can still be hosted, but features that call the API will not work.
+
+### Account database and email
+
+The Cloudflare Pages project uses the dedicated `sonexa-auth` D1 database. Apply the schema before deploying account features:
+
+```powershell
+cd frontend
+wrangler d1 migrations apply sonexa-auth --remote
+```
+
+Email verification and password-reset messages are sent through Zoho ZeptoMail from the verified `noreply@sonexa.app` sender. Set the ZeptoMail API key as a Cloudflare Pages secret; never put the key in source control or a frontend build variable:
+
+```powershell
+wrangler pages secret put ZEPTOMAIL_API_KEY --project-name sonexa-final
+```
+
+The Pages configuration sets the sender, public origin, and privacy contact. If your ZeptoMail account uses a different regional API endpoint, configure `ZEPTOMAIL_API_URL` as a Pages environment variable. The API key itself is only read by the server-side Pages Function.
+
+For local account-flow development, build and run Pages Functions with Wrangler from `frontend/`; Wrangler uses a local D1 database by default:
+
+```powershell
+corepack yarn build
+wrangler pages dev build
+```
+
+Account records, password hashes, session-token hashes, and sign-in/security events are stored in D1. Activity tracking is limited to account/security events; media, transcripts, documents, and chats remain in browser storage and are not uploaded to Sonexa's account database.
+
+### Public policies and Google OAuth branding
+
+The public policy URLs are:
+
+- Privacy Policy: <https://sonexa.app/privacy>
+- Terms of Service: <https://sonexa.app/terms>
+
+Use those exact URLs in Google Auth Platform → Branding for the privacy policy and application terms links.
 
 The canonical site origin is `https://sonexa.app`. Google Drive backup works on this site with Sonexa's built-in OAuth client; users don't need to create credentials. Self-hosters can override the built-in client ID with `REACT_APP_GOOGLE_CLIENT_ID` or enter a custom client ID in **Settings → Cloud sync → Advanced: Use custom Google Cloud project**. A Picker API key is optional. For OneDrive, register `https://sonexa.app/auth/redirect` as the Microsoft SPA redirect URI.
 

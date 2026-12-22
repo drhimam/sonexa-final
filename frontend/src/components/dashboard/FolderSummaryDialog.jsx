@@ -70,7 +70,7 @@ export function FolderSummaryDialog({ folder, open, onOpenChange }) {
 
   const run = async () => {
     if (!isConfigured(settings.chat)) {
-      toast.error("Set up an AI chat provider first", { action: { label: "Open settings", onClick: () => navigate("/settings/providers") } });
+      toast.error("Set up an AI chat provider first", { action: { label: "Open settings", onClick: () => navigate("/app/settings/providers") } });
       return;
     }
     const template = templates.find((t) => t.id === templateId);

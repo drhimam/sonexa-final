@@ -20,14 +20,14 @@ function Hl({ text, terms }) {
 
 function buildItems(res, go) {
   const items = [];
-  res.folders.forEach((f) => items.push({ key: `f-${f.id}`, group: "Folders", icon: Folder, title: f.name, meta: `${f.count} session${f.count === 1 ? "" : "s"}`, open: () => go(`/?folder=${f.id}`) }));
-  res.sessions.forEach(({ session: s, folder }) => items.push({ key: `s-${s.id}`, group: "Sessions", source: s.source, title: s.title, meta: `${folder || ""} · ${new Date(s.createdAt).toLocaleDateString()}`, open: () => go(`/session/${s.id}`) }));
+  res.folders.forEach((f) => items.push({ key: `f-${f.id}`, group: "Folders", icon: Folder, title: f.name, meta: `${f.count} session${f.count === 1 ? "" : "s"}`, open: () => go(`/app?folder=${f.id}`) }));
+  res.sessions.forEach(({ session: s, folder }) => items.push({ key: `s-${s.id}`, group: "Sessions", source: s.source, title: s.title, meta: `${folder || ""} · ${new Date(s.createdAt).toLocaleDateString()}`, open: () => go(`/app/session/${s.id}`) }));
   res.transcripts.forEach(({ session: s, folder, hits, total, enhanced }) => {
-    hits.forEach((h, i) => items.push({ key: `t-${s.id}-${h.id}`, group: "Transcripts", source: s.source, title: s.title, meta: folder, time: h.start, text: h.text, more: i === hits.length - 1 && total > hits.length ? total - hits.length : 0, open: () => go(`/session/${s.id}?t=${h.start}`) }));
-    if (enhanced) items.push({ key: `e-${s.id}`, group: "Transcripts", icon: Sparkles, title: `${s.title} · Enhanced`, meta: folder, text: enhanced, open: () => go(`/session/${s.id}?tab=enhanced`) });
+    hits.forEach((h, i) => items.push({ key: `t-${s.id}-${h.id}`, group: "Transcripts", source: s.source, title: s.title, meta: folder, time: h.start, text: h.text, more: i === hits.length - 1 && total > hits.length ? total - hits.length : 0, open: () => go(`/app/session/${s.id}?t=${h.start}`) }));
+    if (enhanced) items.push({ key: `e-${s.id}`, group: "Transcripts", icon: Sparkles, title: `${s.title} · Enhanced`, meta: folder, text: enhanced, open: () => go(`/app/session/${s.id}?tab=enhanced`) });
   });
   res.documents.forEach(({ doc, folder, session, kind, text }) =>
-    items.push({ key: `d-${doc.id}`, group: "Documents", icon: doc.scope === "folder" ? Layers : FileText, title: doc.title, meta: `${kind} · ${session || `Folder ${folder || ""}`}`, text, doc, open: doc.scope === "folder" ? null : () => go(`/session/${doc.sessionId}?doc=${doc.id}`) }),
+    items.push({ key: `d-${doc.id}`, group: "Documents", icon: doc.scope === "folder" ? Layers : FileText, title: doc.title, meta: `${kind} · ${session || `Folder ${folder || ""}`}`, text, doc, open: doc.scope === "folder" ? null : () => go(`/app/session/${doc.sessionId}?doc=${doc.id}`) }),
   );
   return items;
 }

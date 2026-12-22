@@ -87,7 +87,7 @@ export default function Dashboard() {
           <Button data-testid="start-recording-free-btn" onClick={() => openNew({ source: "mic" })} className="h-11 rounded-full bg-indigo-600 px-5 hover:bg-indigo-500">
             <Mic className="mr-2 h-4 w-4" /> Start Recording for Free
           </Button>
-          <Button data-testid="connect-cloud-provider-btn" variant="secondary" onClick={() => navigate("/settings/cloud")} className="h-11 rounded-full border border-[#2E3548] px-5">
+          <Button data-testid="connect-cloud-provider-btn" variant="secondary" onClick={() => navigate("/app/settings/cloud")} className="h-11 rounded-full border border-[#2E3548] px-5">
             <Cloud className="mr-2 h-4 w-4" /> Connect Cloud Storage Provider
           </Button>
         </PageHeader>
