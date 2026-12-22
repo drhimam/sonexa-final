@@ -121,11 +121,11 @@ export function ChatPane({ session }) {
                     <DropdownMenuTrigger className="rounded-md p-1.5 text-slate-400 hover:bg-[#24293A] hover:text-white" aria-label="Response actions" title="Response actions" data-testid={`chat-message-actions-${m.id}`}>
                       <MoreHorizontal className="h-4 w-4" />
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => copyMessage(m)} data-testid={`chat-copy-${m.id}`}><Copy />Copy response</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => saveMessage(m)} data-testid={`chat-save-${m.id}`}><BookmarkPlus />Save to Saved docs</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => exportMessage(m, "markdown")} data-testid={`chat-download-md-${m.id}`}><Download />Download Markdown (.md)</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => exportMessage(m, "text")} data-testid={`chat-download-txt-${m.id}`}><FileText />Download text (.txt)</DropdownMenuItem>
+                    <DropdownMenuContent align="end" className="w-10 min-w-0">
+                      <DropdownMenuItem className="justify-center px-2" aria-label="Copy response" title="Copy response" onClick={() => copyMessage(m)} data-testid={`chat-copy-${m.id}`}><Copy /></DropdownMenuItem>
+                      <DropdownMenuItem className="justify-center px-2" aria-label="Save to Saved docs" title="Save to Saved docs" onClick={() => saveMessage(m)} data-testid={`chat-save-${m.id}`}><BookmarkPlus /></DropdownMenuItem>
+                      <DropdownMenuItem className="justify-center px-2" aria-label="Download Markdown" title="Download Markdown (.md)" onClick={() => exportMessage(m, "markdown")} data-testid={`chat-download-md-${m.id}`}><Download /></DropdownMenuItem>
+                      <DropdownMenuItem className="justify-center px-2" aria-label="Download text" title="Download text (.txt)" onClick={() => exportMessage(m, "text")} data-testid={`chat-download-txt-${m.id}`}><FileText /></DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>

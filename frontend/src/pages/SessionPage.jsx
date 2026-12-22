@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ChevronLeft, Wand2, Loader2, Trash2, FileAudio2, AlertTriangle, RotateCw } from "lucide-react";
+import { ChevronLeft, Wand2, Loader2, Trash2, FileAudio2, AlertTriangle, RotateCw, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ import { useSettings } from "@/lib/settings";
 import { fmtDate } from "@/lib/format";
 import { StatusPill, SourceIcon } from "@/components/common/Bits";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Recorder } from "@/components/session/Recorder";
 import { AudioTimeline } from "@/components/session/AudioTimeline";
 import { TranscriptPane } from "@/components/session/TranscriptPane";
@@ -193,20 +194,30 @@ export default function SessionPage() {
             </div>
           </div>
         </div>
-        <div className="flex gap-2">
-          {audio && canResume(session) && (
-            <Button onClick={() => transcribe(false)} data-testid="resume-transcription-btn" className="bg-cyan-600 hover:bg-cyan-500">
-              <RotateCw className="mr-2 h-4 w-4" />Resume (part {session.resume.done + 1} of {session.resume.total})
-            </Button>
-          )}
-          {(audio || ytVideo) && (
-            <Button onClick={() => transcribe(true)} disabled={busy} variant={canResume(session) ? "secondary" : "default"} data-testid="transcribe-btn" className={canResume(session) ? "" : "bg-indigo-600 hover:bg-indigo-500"}>
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-              {canResume(session) ? "Start over" : hasTranscript ? "Re-transcribe" : "Transcribe"}
-            </Button>
-          )}
-          <Button variant="ghost" size="icon" onClick={() => setConfirm(true)} data-testid="delete-session-btn" title="Delete session"><Trash2 className="h-4 w-4 text-slate-400" /></Button>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger className="rounded-md p-2 text-slate-400 hover:bg-[#24293A] hover:text-white" aria-label="Session actions" title="Session actions" data-testid="session-actions-menu">
+            <MoreHorizontal className="h-5 w-5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {audio && canResume(session) && (
+              <DropdownMenuItem onClick={() => transcribe(false)} data-testid="resume-transcription-btn">
+                <RotateCw className="mr-2 h-4 w-4" />Resume (part {session.resume.done + 1} of {session.resume.total})
+              </DropdownMenuItem>
+            )}
+            {(audio || ytVideo) && (
+              <>
+                <DropdownMenuItem onClick={() => transcribe(true)} disabled={busy} data-testid="transcribe-btn">
+                  {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+                  {canResume(session) ? "Start over" : hasTranscript ? "Re-transcribe" : "Transcribe"}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
+            <DropdownMenuItem className="text-rose-400" onClick={() => setConfirm(true)} data-testid="delete-session-btn">
+              <Trash2 className="mr-2 h-4 w-4" />Delete session
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {session.status === "error" && session.error && (
