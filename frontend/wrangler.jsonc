@@ -13,7 +13,6 @@
   ],
   "vars": {
     "APP_ORIGIN": "https://sonexa.app",
-    "ZEPTOMAIL_FROM_ADDRESS": "noreply@sonexa.app",
-    "ZEPTOMAIL_FROM_NAME": "Sonexa"
+    "ZEPTOMAIL_FROM_ADDRESS": "noreply@sonexa.app"
   }
 }

@@ -130,7 +130,7 @@ async function sendEmail(env, { to, name, subject, html }) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: { address: env.ZEPTOMAIL_FROM_ADDRESS, name: env.ZEPTOMAIL_FROM_NAME || "Sonexa" },
+      from: { address: env.ZEPTOMAIL_FROM_ADDRESS },
       to: [{ email_address: { address: to, name } }],
       subject,
       htmlbody: html,
