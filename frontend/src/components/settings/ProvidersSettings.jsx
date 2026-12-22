@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSettings } from "@/lib/settings";
-import { TRANSCRIPTION_PRESETS, CHAT_PRESETS, testProvider, isConfigured } from "@/lib/providers";
+import { TRANSCRIPTION_PRESETS, CHAT_PRESETS, testProvider, isConfigured, isRelayConfigured } from "@/lib/providers";
 import { Panel, Field } from "./Panel";
 import { YoutubeSettings } from "./YoutubeSettings";
 
@@ -27,7 +27,7 @@ function ProviderCard({ kind, title, description, presets }) {
       preset: id,
       baseUrl: p.baseUrl || cfg.baseUrl,
       model: p.model || cfg.model,
-      useRelay: p.local ? false : cfg.useRelay,
+      useRelay: p.local || id === "deepgram" ? false : cfg.useRelay,
       ...(switchingDeepgram ? { apiKey: "" } : {}),
     });
   };
@@ -102,16 +102,25 @@ function ProviderCard({ kind, title, description, presets }) {
             {" "}and{" "}
             <a href="https://developers.deepgram.com/docs/pre-recorded-audio" target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-2">audio transcription guide</a>.
           </p>
+          <p className="mt-2 text-slate-400">Test connection sends one second of silent audio to Deepgram and may count toward your account usage.</p>
         </div>
       )}
-      <div className="mt-5 flex flex-col gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 sm:flex-row sm:items-center">
-        <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
-        <div className="flex-1 text-xs text-slate-400">
-          <div className="text-sm text-slate-200">Use privacy relay</div>
-          Requests go straight from your browser to the provider. Turn this on only if the provider blocks browser calls — Sonexa forwards them without storing or logging anything. Not available for local servers.
+      {kind === "transcription" && cfg.preset === "deepgram" ? (
+        <div className="mt-5 flex gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 text-xs text-slate-400">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
+          <div><div className="text-sm text-slate-200">Direct connection</div>Deepgram accepts browser requests, so the privacy relay is not used. Your audio and key are sent directly from this browser to Deepgram.</div>
         </div>
-        <Switch checked={cfg.useRelay} disabled={preset?.local} onCheckedChange={(v) => set({ useRelay: v })} data-testid={`${kind}-relay-switch`} />
-      </div>
+      ) : (
+        <div className="mt-5 flex flex-col gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 sm:flex-row sm:items-center">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
+          <div className="flex-1 text-xs text-slate-400">
+            <div className="text-sm text-slate-200">Use privacy relay</div>
+            Requests go straight from your browser to the provider. Turn this on only if the provider blocks browser calls — Sonexa forwards them without storing or logging anything. Not available for local servers.
+            {!isRelayConfigured && !preset?.local && <p className="mt-1 text-amber-300">The relay is not configured in this deployment. Turn it off or deploy an API backend and set REACT_APP_BACKEND_URL.</p>}
+          </div>
+          <Switch checked={cfg.useRelay} disabled={preset?.local || (!isRelayConfigured && !cfg.useRelay)} onCheckedChange={(v) => set({ useRelay: v })} data-testid={`${kind}-relay-switch`} />
+        </div>
+      )}
       <div className="mt-4 flex justify-end">
         <Button variant="secondary" onClick={test} disabled={testing || !cfg.baseUrl} data-testid={`${kind}-test-btn`}>
           {testing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlugZap className="mr-2 h-4 w-4" />}Test connection

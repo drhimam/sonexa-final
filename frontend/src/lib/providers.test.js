@@ -25,14 +25,19 @@ afterEach(() => {
   else delete global.fetch;
 });
 
-test("validates a Deepgram key using the projects endpoint and Token auth", async () => {
-  global.fetch.mockResolvedValue(jsonResponse({ projects: [{ project_id: "project-1" }] }));
+test("validates a Deepgram key through the browser-compatible Listen endpoint", async () => {
+  global.fetch.mockResolvedValue(jsonResponse({ results: { channels: [] } }));
 
-  await expect(testProvider(cfg)).resolves.toEqual([]);
+  await expect(testProvider({ ...cfg, useRelay: true })).resolves.toEqual([]);
 
-  expect(global.fetch).toHaveBeenCalledWith("https://api.deepgram.com/v1/projects", {
-    headers: { Authorization: "Token dg-test-key" },
-  });
+  const [url, init] = global.fetch.mock.calls[0];
+  const requestUrl = new URL(url);
+  expect(requestUrl.pathname).toBe("/v1/listen");
+  expect(requestUrl.searchParams.get("model")).toBe("nova-3");
+  expect(init.method).toBe("POST");
+  expect(init.headers).toEqual({ "Content-Type": "audio/wav", Authorization: "Token dg-test-key" });
+  expect(init.body.type).toBe("audio/wav");
+  expect(init.body.size).toBe(32044);
 });
 
 test("sends audio to Deepgram and maps utterances into transcript segments", async () => {

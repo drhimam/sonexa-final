@@ -1,4 +1,6 @@
-export const RELAY = `${process.env.REACT_APP_BACKEND_URL}/api/relay`;
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+export const RELAY = `${BACKEND_URL}/api/relay`;
+export const isRelayConfigured = Boolean(BACKEND_URL);
 
 export const TRANSCRIPTION_PRESETS = [
   { id: "deepgram", label: "Deepgram (Nova-3)", baseUrl: "https://api.deepgram.com/v1", model: "nova-3" },
@@ -24,7 +26,10 @@ export function providerFetch(cfg, path, init = {}) {
   const url = cfg.baseUrl.replace(/\/+$/, "") + path;
   const headers = { ...(init.headers || {}) };
   const authorization = `${cfg.preset === "deepgram" ? "Token" : "Bearer"} ${(cfg.apiKey || "").trim()}`;
-  if (cfg.useRelay) {
+  if (cfg.useRelay && cfg.preset !== "deepgram") {
+    if (!isRelayConfigured) {
+      throw new Error("Privacy relay is not configured for this deployment. Turn it off or deploy an API backend and set REACT_APP_BACKEND_URL.");
+    }
     if (cfg.apiKey) headers["X-Relay-Authorization"] = authorization;
     headers["X-Relay-Method"] = init.method || "GET";
     return fetch(`${RELAY}?target=${encodeURIComponent(url)}`, { ...init, method: "POST", headers });
@@ -53,14 +58,52 @@ const netHint = (e, cfg) =>
 
 export async function testProvider(cfg) {
   try {
-    const r = await providerFetch(cfg, cfg.preset === "deepgram" ? "/projects" : "/models");
+    if (cfg.preset === "deepgram") {
+      const params = new URLSearchParams({ model: cfg.model, smart_format: "true" });
+      const r = await providerFetch(cfg, `/listen?${params}`, {
+        method: "POST",
+        headers: { "Content-Type": "audio/wav" },
+        body: createSilentWav(),
+      });
+      if (!r.ok) throw new Error(await errText(r));
+      await r.json();
+      return [];
+    }
+
+    const r = await providerFetch(cfg, "/models");
     if (!r.ok) throw new Error(await errText(r));
     const d = await r.json();
-    if (cfg.preset === "deepgram") return [];
     return (d.data || d.models || []).map((m) => m.id || m.name);
   } catch (e) {
     throw netHint(e, cfg);
   }
+}
+
+function createSilentWav() {
+  const sampleRate = 16000;
+  const sampleCount = sampleRate;
+  const dataBytes = sampleCount * 2;
+  const buffer = new ArrayBuffer(44 + dataBytes);
+  const view = new DataView(buffer);
+  const writeText = (offset, value) => {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+  };
+
+  writeText(0, "RIFF");
+  view.setUint32(4, 36 + dataBytes, true);
+  writeText(8, "WAVE");
+  writeText(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeText(36, "data");
+  view.setUint32(40, dataBytes, true);
+
+  return new Blob([buffer], { type: "audio/wav" });
 }
 
 async function transcribeDeepgram(cfg, blob, language) {

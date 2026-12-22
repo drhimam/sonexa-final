@@ -42,7 +42,7 @@ Deepgram is an additional transcription option; OpenAI Whisper, Groq Whisper, an
 3. Give the key a recognizable name such as `Sonexa transcription`. Choose a role that permits speech-to-text and project read access, and set an expiration.
 4. Create the key and copy its secret immediately. Deepgram will not show the secret again.
 5. In Sonexa, open **Settings → AI & transcription** and choose **Deepgram (Nova-3)** under **Transcription provider**.
-6. Paste the API key. Keep the model as `nova-3`, leave language on **Auto-detect** or choose a default language, then select **Test connection**.
+6. Paste the API key. Keep the model as `nova-3`, leave language on **Auto-detect** or choose a default language, then select **Test connection**. This sends one second of silent audio and may count toward your Deepgram usage.
 7. Record or attach audio in a session, then select **Transcribe now**. Sonexa sends the audio to Deepgram and saves the transcript on this device.
 
 The key is stored in this browser's local settings. Don't enter it on shared devices; revoke it from the Deepgram Console if it is exposed. See Deepgram's [API key guide](https://developers.deepgram.com/docs/create-additional-api-keys) and [pre-recorded audio guide](https://developers.deepgram.com/docs/pre-recorded-audio).
