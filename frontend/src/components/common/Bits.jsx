@@ -1,6 +1,6 @@
-import { Mic, MonitorSpeaker, Upload, Link2, Youtube } from "lucide-react";
+import { Mic, MonitorSpeaker, Upload, Link2, Youtube, Cloud } from "lucide-react";
 
-const ICONS = { mic: Mic, system: MonitorSpeaker, upload: Upload, url: Link2, youtube: Youtube };
+const ICONS = { mic: Mic, system: MonitorSpeaker, upload: Upload, gdrive: Cloud, onedrive: Cloud, url: Link2, youtube: Youtube };
 export const SourceIcon = ({ source, className = "h-4 w-4" }) => {
   const I = ICONS[source] || Mic;
   return <I className={className} />;

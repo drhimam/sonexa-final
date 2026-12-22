@@ -140,16 +140,17 @@ export function CloudSettings() {
         id="gdrive" name="Google Drive" cfg={c.gdrive} blurb="Back up to a Sonexa file in your Drive"
         logo={<Logo c="bg-gradient-to-br from-emerald-500 via-amber-400 to-blue-500 text-white">G</Logo>}
         onToggle={gd.toggle} onBackup={gd.backup} onRestore={gd.restore}
-        help={<ol className="list-decimal space-y-1 pl-4"><li>Google Cloud Console → enable <b>Google Drive API</b>.</li><li>Create an OAuth client ID of type <b>Web application</b>.</li><li>Add authorized JavaScript origin: <Code>{origin}</Code></li><li>Paste the Client ID here. Sonexa only gets access to files it creates (drive.file).</li></ol>}
+        help={<ol className="list-decimal space-y-1 pl-4"><li>Google Cloud Console → enable <b>Google Drive API</b> and <b>Google Picker API</b>.</li><li>Create an OAuth client ID of type <b>Web application</b>, and an API key with the Picker API enabled.</li><li>Add authorized JavaScript origin: <Code>{origin}</Code></li><li>Paste both values here. Sonexa only reads files you select (drive.file).</li></ol>}
       >
         <Field label="OAuth Client ID"><Input value={c.gdrive.clientId} onChange={(e) => update("cloud.gdrive", { clientId: e.target.value })} placeholder="xxxx.apps.googleusercontent.com" data-testid="gdrive-client-id-input" /></Field>
+        <Field label="Google Picker API Key"><Input value={c.gdrive.apiKey || ""} onChange={(e) => update("cloud.gdrive", { apiKey: e.target.value })} placeholder="AIza…" data-testid="gdrive-api-key-input" /></Field>
       </CloudCard>
 
       <CloudCard
         id="onedrive" name="Microsoft OneDrive" cfg={c.onedrive} blurb="Back up to the Sonexa app folder in OneDrive"
         logo={<Logo c="bg-[#0364B8] text-white">O</Logo>}
         onToggle={od.toggle} onBackup={od.backup} onRestore={od.restore}
-        help={<ol className="list-decimal space-y-1 pl-4"><li>Microsoft Entra → App registrations → New registration (personal Microsoft accounts).</li><li>Authentication → add a <b>Single-page application</b> redirect URI: <Code>{origin}/auth/redirect</Code></li><li>API permissions → Microsoft Graph → Delegated → <b>Files.ReadWrite.AppFolder</b>.</li><li>Paste the Application (client) ID here.</li></ol>}
+        help={<ol className="list-decimal space-y-1 pl-4"><li>Microsoft Entra → App registrations → New registration (personal Microsoft accounts).</li><li>Authentication → add a <b>Single-page application</b> redirect URI: <Code>{origin}/auth/redirect</Code></li><li>API permissions → Microsoft Graph → Delegated → <b>Files.Read</b> and <b>Files.ReadWrite.AppFolder</b>.</li><li>Paste the Application (client) ID here. If already connected, reconnect to approve the added file access.</li></ol>}
       >
         <Field label="Application (client) ID"><Input value={c.onedrive.clientId} onChange={(e) => update("cloud.onedrive", { clientId: e.target.value })} placeholder="00000000-0000-0000-0000-000000000000" data-testid="onedrive-client-id-input" /></Field>
       </CloudCard>

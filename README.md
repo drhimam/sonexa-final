@@ -33,6 +33,12 @@ Without a backend URL, the static frontend can still be hosted, but features tha
 
 The canonical site origin is `https://sonexa.app`. For cloud storage sign-in, add this origin to the Google OAuth client's authorized JavaScript origins and register `https://sonexa.app/auth/redirect` as the Microsoft SPA redirect URI.
 
+## Import media into a session
+
+When creating a session, choose **Upload file**, **Google Drive**, **OneDrive**, **Media URL**, or **YouTube** as its source. Audio and video from local or cloud storage are copied into the browser's local database before transcription. Direct media URLs are fetched through the configured backend relay.
+
+To import from Google Drive, configure an OAuth web client and an API key in **Settings → Cloud sync**, enable the Google Drive API and Google Picker API in that Google Cloud project, and authorize the app origin. The Drive picker uses the `drive.file` scope and only reads the file you select. To import from OneDrive, add the delegated Microsoft Graph `Files.Read` permission to the app registration (along with `Files.ReadWrite.AppFolder` for backup/restore); reconnect to grant consent if OneDrive was already connected.
+
 ## Set up Deepgram transcription
 
 Deepgram is an additional transcription option; OpenAI Whisper, Groq Whisper, and local Whisper servers remain available.

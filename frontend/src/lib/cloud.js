@@ -41,6 +41,54 @@ export function getDriveToken(clientId) {
   });
 }
 
+let pickerPromise = null;
+export function loadDrivePicker() {
+  if (!pickerPromise)
+    pickerPromise = new Promise((resolve, reject) => {
+      const loaded = () => {
+        if (!window.gapi?.load) return reject(new Error("Could not load Google Drive Picker"));
+        window.gapi.load("picker", { callback: resolve });
+      };
+      if (window.gapi?.load) return loaded();
+      const s = document.createElement("script");
+      s.src = "https://apis.google.com/js/api.js";
+      s.async = true;
+      s.onload = loaded;
+      s.onerror = () => {
+        pickerPromise = null;
+        reject(new Error("Could not load Google Drive Picker"));
+      };
+      document.head.appendChild(s);
+    });
+  return pickerPromise;
+}
+
+export async function pickDriveFile(clientId, apiKey) {
+  if (!apiKey?.trim()) throw new Error("Add your Google Picker API key in Cloud Sync settings first");
+  await loadGis();
+  await loadDrivePicker();
+  const token = await getDriveToken(clientId);
+  return new Promise((resolve, reject) => {
+    const picker = new window.google.picker.PickerBuilder()
+      .addView(new window.google.picker.DocsView().setMimeTypes("audio/*,video/*"))
+      .setOAuthToken(token)
+      .setDeveloperKey(apiKey.trim())
+      .setOrigin(window.location.origin)
+      .setCallback((data) => {
+        const action = window.google.picker.Action;
+        if (data.action === action.PICKED) resolve(data.docs[0]);
+        else if (data.action === action.CANCEL) resolve(null);
+        else reject(new Error("Google Drive could not open the file picker"));
+      })
+      .build();
+    picker.setVisible(true);
+  });
+}
+
+export async function driveDownloadFile(token, fileId) {
+  return (await gfetch(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`)).blob();
+}
+
 export function disconnectDrive() {
   if (gTok) window.google?.accounts?.oauth2?.revoke(gTok.token);
   gTok = null;
@@ -74,7 +122,7 @@ export async function driveDownload(token) {
 }
 
 /* ---------- Microsoft OneDrive (MSAL popup, app folder) ---------- */
-const MS_SCOPES = ["Files.ReadWrite.AppFolder"];
+const MS_SCOPES = ["Files.ReadWrite.AppFolder", "Files.Read"];
 const msal = {};
 export const validMsId = (id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test((id || "").trim());
 
@@ -110,6 +158,23 @@ export async function oneDriveToken(clientId) {
 export async function oneDriveLogout(clientId) {
   const m = prepareMsal(clientId);
   if (m?.isReady) await m.app.clearCache?.();
+}
+
+export async function oneDriveList(token, folderId = "root") {
+  const folderPath = folderId === "root" ? "root" : `items/${encodeURIComponent(folderId)}`;
+  const r = await fetch(`https://graph.microsoft.com/v1.0/me/drive/${folderPath}/children?$select=id,name,file,folder,size&$top=100`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok) throw new Error(`OneDrive ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return (await r.json()).value || [];
+}
+
+export async function oneDriveDownloadFile(token, fileId) {
+  const r = await fetch(`https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(fileId)}/content`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok) throw new Error(`OneDrive download failed (${r.status})`);
+  return r.blob();
 }
 
 const GRAPH = "https://graph.microsoft.com/v1.0/me/drive/special/approot:";
