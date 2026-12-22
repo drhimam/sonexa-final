@@ -5,6 +5,7 @@ import { decryptProviderVault, encryptProviderVault, encryptWithVaultKey } from 
 import { localSettingsPayload, PROVIDER_SETTING_KEYS } from "./settingsStorage";
 
 const KEY = "sonexa.settings.v1";
+const ACCOUNT_OWNER_KEY = "sonexa.settings.accountId";
 const PROVIDER_KEYS = PROVIDER_SETTING_KEYS;
 const IDLE_LOCK_MS = 15 * 60 * 1000;
 
@@ -77,6 +78,15 @@ export function accountSettingsSnapshot(settings) {
       timezone: typeof profile.timezone === "string" ? profile.timezone.trim().slice(0, 100) : "",
     },
   };
+}
+
+export function initialAccountSettings(current, storedOwnerId, accountId, email) {
+  const source = !storedOwnerId || storedOwnerId === accountId ? current : {
+    ...current,
+    prefs: { ...DEFAULTS.prefs, defaultFolderId: current.prefs.defaultFolderId },
+    profile: { ...DEFAULTS.profile, email },
+  };
+  return { ...source, profile: { ...source.profile, email } };
 }
 
 function readInitialSettings() {
@@ -198,6 +208,7 @@ export function SettingsProvider({ children }) {
     accountSettingsRequest("GET").then(async ({ settings: saved }) => {
       if (cancelled) return;
       if (saved) {
+        localStorage.setItem(ACCOUNT_OWNER_KEY, accountId);
         const current = settingsRef.current;
         const next = {
           ...current,
@@ -208,9 +219,14 @@ export function SettingsProvider({ children }) {
         setSettings(next);
         lastSavedAccountSettings.current = JSON.stringify(accountSettingsSnapshot(next));
       } else {
-        const current = settingsRef.current;
-        const next = { ...current, profile: { ...current.profile, email: user.email } };
+        const next = initialAccountSettings(
+          settingsRef.current,
+          localStorage.getItem(ACCOUNT_OWNER_KEY),
+          accountId,
+          user.email,
+        );
         const snapshot = accountSettingsSnapshot(next);
+        localStorage.setItem(ACCOUNT_OWNER_KEY, accountId);
         await accountSettingsRequest("PUT", snapshot);
         if (cancelled) return;
         settingsRef.current = next;

@@ -1,4 +1,4 @@
-import { accountSettingsSnapshot } from "./settings";
+import { accountSettingsSnapshot, initialAccountSettings } from "./settings";
 import { localSettingsPayload } from "./settingsStorage";
 
 jest.mock("./AuthContext", () => ({ useAuth: () => ({}) }));
@@ -39,4 +39,20 @@ test("account settings sync portable preferences and profile fields only", () =>
   expect(snapshot.preferences).not.toHaveProperty("defaultFolderId");
   expect(snapshot.profile.name).toBe("A User");
   expect(snapshot.profile).not.toHaveProperty("email");
+});
+
+test("initial account sync does not copy another account's local settings", () => {
+  const current = {
+    prefs: { theme: "abyss", defaultFolderId: "local-folder-id" },
+    profile: { name: "Previous user", email: "previous@example.com" },
+  };
+  const firstLogin = initialAccountSettings(current, null, "account-a", "a@example.com");
+  const differentAccount = initialAccountSettings(current, "account-a", "account-b", "b@example.com");
+
+  expect(firstLogin.prefs.theme).toBe("abyss");
+  expect(firstLogin.profile.name).toBe("Previous user");
+  expect(differentAccount.prefs.theme).toBe("dark");
+  expect(differentAccount.prefs.defaultFolderId).toBe("local-folder-id");
+  expect(differentAccount.profile.name).toBe("");
+  expect(differentAccount.profile.email).toBe("b@example.com");
 });
