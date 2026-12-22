@@ -32,3 +32,17 @@ Configure the Cloudflare Pages project with:
 Without a backend URL, the static frontend can still be hosted, but features that call the API will not work.
 
 The canonical site origin is `https://sonexa.app`. For cloud storage sign-in, add this origin to the Google OAuth client's authorized JavaScript origins and register `https://sonexa.app/auth/redirect` as the Microsoft SPA redirect URI.
+
+## Set up Deepgram transcription
+
+Deepgram is an additional transcription option; OpenAI Whisper, Groq Whisper, and local Whisper servers remain available.
+
+1. Open the [Deepgram Console](https://console.deepgram.com/) and sign in or create an account. Deepgram creates a project for new accounts.
+2. Select your project, then open **Settings → API Keys → Create a New API Key**.
+3. Give the key a recognizable name such as `Sonexa transcription`. Choose a role that permits speech-to-text and project read access, and set an expiration.
+4. Create the key and copy its secret immediately. Deepgram will not show the secret again.
+5. In Sonexa, open **Settings → AI & transcription** and choose **Deepgram (Nova-3)** under **Transcription provider**.
+6. Paste the API key. Keep the model as `nova-3`, leave language on **Auto-detect** or choose a default language, then select **Test connection**.
+7. Record or attach audio in a session, then select **Transcribe now**. Sonexa sends the audio to Deepgram and saves the transcript on this device.
+
+The key is stored in this browser's local settings. Don't enter it on shared devices; revoke it from the Deepgram Console if it is exposed. See Deepgram's [API key guide](https://developers.deepgram.com/docs/create-additional-api-keys) and [pre-recorded audio guide](https://developers.deepgram.com/docs/pre-recorded-audio).

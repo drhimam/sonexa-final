@@ -22,14 +22,22 @@ function ProviderCard({ kind, title, description, presets }) {
 
   const pickPreset = (id) => {
     const p = presets.find((x) => x.id === id);
-    set({ preset: id, baseUrl: p.baseUrl || cfg.baseUrl, model: p.model || cfg.model, useRelay: p.local ? false : cfg.useRelay });
+    const switchingDeepgram = (id === "deepgram") !== (cfg.preset === "deepgram");
+    set({
+      preset: id,
+      baseUrl: p.baseUrl || cfg.baseUrl,
+      model: p.model || cfg.model,
+      useRelay: p.local ? false : cfg.useRelay,
+      ...(switchingDeepgram ? { apiKey: "" } : {}),
+    });
   };
 
   const test = async () => {
     setTesting(true);
     try {
       const models = await testProvider(cfg);
-      toast.success(`Connected — ${models.length} model(s) available${models.length && !models.includes(cfg.model) ? `. Note: "${cfg.model}" wasn't listed.` : ""}`);
+      if (cfg.preset === "deepgram") toast.success("Connected to Deepgram. API key is valid.");
+      else toast.success(`Connected — ${models.length} model(s) available${models.length && !models.includes(cfg.model) ? `. Note: "${cfg.model}" wasn't listed.` : ""}`);
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -54,12 +62,12 @@ function ProviderCard({ kind, title, description, presets }) {
         <Field label="Model">
           <Input value={cfg.model} onChange={(e) => set({ model: e.target.value })} placeholder="model id" data-testid={`${kind}-model-input`} />
         </Field>
-        <Field label="Base URL" hint="Any OpenAI-compatible endpoint, ending in /v1">
+        <Field label="Base URL" hint={preset?.id === "deepgram" ? "Deepgram's speech-to-text API endpoint" : "Any OpenAI-compatible endpoint, ending in /v1"}>
           <Input value={cfg.baseUrl} onChange={(e) => set({ baseUrl: e.target.value })} placeholder="https://api.example.com/v1" data-testid={`${kind}-baseurl-input`} />
         </Field>
         <Field label="API key" hint={preset?.local ? "Usually not needed for local servers" : "Stored only in this browser"}>
           <div className="relative">
-            <Input type={show ? "text" : "password"} value={cfg.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder="sk-…" className="pr-10" data-testid={`${kind}-apikey-input`} />
+            <Input type={show ? "text" : "password"} value={cfg.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder={preset?.id === "deepgram" ? "Deepgram API key" : "sk-…"} className="pr-10" data-testid={`${kind}-apikey-input`} />
             <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300" data-testid={`${kind}-apikey-toggle`}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
           </div>
         </Field>
@@ -77,6 +85,25 @@ function ProviderCard({ kind, title, description, presets }) {
           </Field>
         )}
       </div>
+      {kind === "transcription" && cfg.preset === "deepgram" && (
+        <div className="mt-5 rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs leading-relaxed text-slate-300" data-testid="deepgram-setup-guide">
+          <h4 className="text-sm font-semibold text-white">Set up Deepgram</h4>
+          <ol className="mt-3 list-decimal space-y-2 pl-5">
+            <li><a href="https://console.deepgram.com/" target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-2">Open the Deepgram Console</a>, then sign in or create an account. Deepgram creates your first project during sign-up.</li>
+            <li>In the Console, select your project, open <strong>Settings → API Keys</strong>, and choose <strong>Create a New API Key</strong>.</li>
+            <li>Name the key (for example, <strong>Sonexa transcription</strong>) and choose a role that allows speech-to-text and project read access. Set an expiration that works for you, then create the key.</li>
+            <li>Copy and save the key secret immediately; Deepgram will not show it again.</li>
+            <li>Return here, paste the key, leave <strong>Model</strong> as <code className="rounded bg-[#1A1E2B] px-1">nova-3</code>, choose a default language or leave it on <strong>Auto-detect</strong>, then select <strong>Test connection</strong>.</li>
+            <li>Record or attach audio in a session and select <strong>Transcribe now</strong>. Sonexa sends the audio to Deepgram and saves the returned transcript on this device.</li>
+          </ol>
+          <p className="mt-3 text-slate-400">
+            The key is stored in this browser, not in Sonexa's database. Avoid entering it on shared devices. See Deepgram's{" "}
+            <a href="https://developers.deepgram.com/docs/create-additional-api-keys" target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-2">API key guide</a>
+            {" "}and{" "}
+            <a href="https://developers.deepgram.com/docs/pre-recorded-audio" target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-2">audio transcription guide</a>.
+          </p>
+        </div>
+      )}
       <div className="mt-5 flex flex-col gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 sm:flex-row sm:items-center">
         <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
         <div className="flex-1 text-xs text-slate-400">
@@ -97,7 +124,7 @@ function ProviderCard({ kind, title, description, presets }) {
 export function ProvidersSettings() {
   return (
     <>
-      <ProviderCard kind="transcription" title="Transcription provider" description="Speech-to-text. Use OpenAI, Groq, or a local Whisper server (e.g. Speaches / faster-whisper) on your machine." presets={TRANSCRIPTION_PRESETS} />
+      <ProviderCard kind="transcription" title="Transcription provider" description="Speech-to-text with Deepgram, OpenAI Whisper, Groq Whisper, or a local Whisper server (e.g. Speaches / faster-whisper)." presets={TRANSCRIPTION_PRESETS} />
       <YoutubeSettings />
       <ProviderCard kind="chat" title="AI chat & document provider" description="Generates briefs, action items, posts and powers chat. Works with OpenAI, OpenRouter, Groq, Ollama or LM Studio." presets={CHAT_PRESETS} />
     </>

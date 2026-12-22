@@ -1,6 +1,7 @@
 export const RELAY = `${process.env.REACT_APP_BACKEND_URL}/api/relay`;
 
 export const TRANSCRIPTION_PRESETS = [
+  { id: "deepgram", label: "Deepgram (Nova-3)", baseUrl: "https://api.deepgram.com/v1", model: "nova-3" },
   { id: "openai", label: "OpenAI", baseUrl: "https://api.openai.com/v1", model: "whisper-1" },
   { id: "groq", label: "Groq", baseUrl: "https://api.groq.com/openai/v1", model: "whisper-large-v3-turbo" },
   { id: "local", label: "Local Whisper server", baseUrl: "http://localhost:8000/v1", model: "Systran/faster-whisper-small", local: true },
@@ -22,12 +23,13 @@ export const isConfigured = (cfg) => Boolean(cfg?.baseUrl && cfg?.model && (cfg.
 export function providerFetch(cfg, path, init = {}) {
   const url = cfg.baseUrl.replace(/\/+$/, "") + path;
   const headers = { ...(init.headers || {}) };
+  const authorization = `${cfg.preset === "deepgram" ? "Token" : "Bearer"} ${(cfg.apiKey || "").trim()}`;
   if (cfg.useRelay) {
-    if (cfg.apiKey) headers["X-Relay-Authorization"] = `Bearer ${cfg.apiKey}`;
+    if (cfg.apiKey) headers["X-Relay-Authorization"] = authorization;
     headers["X-Relay-Method"] = init.method || "GET";
     return fetch(`${RELAY}?target=${encodeURIComponent(url)}`, { ...init, method: "POST", headers });
   }
-  if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+  if (cfg.apiKey) headers.Authorization = authorization;
   return fetch(url, { ...init, headers });
 }
 
@@ -36,7 +38,7 @@ async function errText(r) {
   const t = await r.text().catch(() => "");
   try {
     const j = JSON.parse(t);
-    return `${r.status}: ${j.error?.message || j.detail || j.message || t}`.slice(0, 500);
+    return `${r.status}: ${j.error?.message || j.err_msg || j.detail || j.message || t}`.slice(0, 500);
   } catch {
     return `${r.status}: ${t || r.statusText}`.slice(0, 500);
   }
@@ -51,16 +53,74 @@ const netHint = (e, cfg) =>
 
 export async function testProvider(cfg) {
   try {
-    const r = await providerFetch(cfg, "/models");
+    const r = await providerFetch(cfg, cfg.preset === "deepgram" ? "/projects" : "/models");
     if (!r.ok) throw new Error(await errText(r));
     const d = await r.json();
+    if (cfg.preset === "deepgram") return [];
     return (d.data || d.models || []).map((m) => m.id || m.name);
   } catch (e) {
     throw netHint(e, cfg);
   }
 }
 
+async function transcribeDeepgram(cfg, blob, language) {
+  const params = new URLSearchParams({
+    model: cfg.model,
+    smart_format: "true",
+    utterances: "true",
+  });
+  if (language && language !== "auto") params.set("language", language);
+  else params.set("detect_language", "true");
+
+  const r = await providerFetch(cfg, `/listen?${params}`, {
+    method: "POST",
+    headers: { "Content-Type": blob.type || "application/octet-stream" },
+    body: blob,
+  });
+  if (!r.ok) throw new Error(await errText(r));
+
+  const data = await r.json();
+  const channel = data.results?.channels?.[0];
+  const alternative = channel?.alternatives?.[0];
+  const segments = (data.results?.utterances || [])
+    .map((utterance, id) => ({
+      id,
+      start: Number.isFinite(utterance.start) ? utterance.start : 0,
+      end: Number.isFinite(utterance.end) ? utterance.end : 0,
+      text: (utterance.transcript || "").trim(),
+      speaker: Number.isInteger(utterance.speaker) ? `Speaker ${utterance.speaker + 1}` : "",
+    }))
+    .filter((segment) => segment.text);
+  const text = (alternative?.transcript || segments.map((segment) => segment.text).join(" ")).trim();
+
+  if (!segments.length && text) {
+    const words = alternative?.words || [];
+    segments.push({
+      id: 0,
+      start: words[0]?.start || 0,
+      end: words[words.length - 1]?.end || data.metadata?.duration || 0,
+      text,
+      speaker: "",
+    });
+  }
+  if (!text) throw new Error("Deepgram returned no transcript for this audio.");
+
+  return {
+    text,
+    segments,
+    language: channel?.detected_language || data.metadata?.languages?.[0] || language,
+  };
+}
+
 export async function transcribeAudio(cfg, blob, { language, filename }) {
+  if (cfg.preset === "deepgram") {
+    try {
+      return await transcribeDeepgram(cfg, blob, language);
+    } catch (e) {
+      throw netHint(e, cfg);
+    }
+  }
+
   const send = async (format) => {
     const fd = new FormData();
     fd.append("file", blob, filename);
