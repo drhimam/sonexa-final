@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { LayoutGrid, Settings, Plus, Search, FolderTree, LogOut } from "lucide-react";
+import { Settings, Plus, Search, FolderTree, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { useNewSession } from "@/components/session/NewSessionContext";
 import { useSearch } from "@/components/search/SearchContext";
@@ -12,7 +12,6 @@ import { fmtTime } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/AuthContext";
 
-const NAV = [{ to: "/app", label: "Workspace", icon: LayoutGrid, end: true, id: "dashboard" }];
 const navCls = ({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${isActive ? "bg-[#1A1E2B] text-white" : "text-slate-400 hover:bg-[#12151E] hover:text-slate-200"}`;
 
 function MobileSessionsDrawer() {
@@ -134,7 +133,14 @@ export function Sidebar() {
   const { openSearch } = useSearch();
   return (
     <aside className="relative z-20 flex w-16 shrink-0 flex-col border-r border-[#1f2433] bg-[#0B0D12] px-2 py-5 lg:w-72 lg:px-4" data-testid="sidebar">
-      <div className="mb-7 flex items-center gap-2.5 px-1.5">
+      <NavLink
+        to="/app"
+        end
+        aria-label="Sonexa workspace"
+        title="Workspace"
+        data-testid="nav-dashboard"
+        className="mb-7 flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
         <div className="flex h-8 w-8 items-end justify-center gap-[3px] rounded-lg bg-indigo-600 pb-2">
           {[6, 12, 8, 14].map((h, i) => (
             <span key={i} className="w-[3px] rounded-full bg-white" style={{ height: h }} />
@@ -143,7 +149,7 @@ export function Sidebar() {
         <span className="hidden font-display text-lg font-extrabold tracking-tight text-white lg:inline">
           sonexa<span className="text-indigo-400">.app</span>
         </span>
-      </div>
+      </NavLink>
 
       <button
         data-testid="sidebar-new-session-btn"
@@ -163,20 +169,6 @@ export function Sidebar() {
         <kbd className="ml-auto hidden rounded border border-[#2E3548] px-1.5 font-mono text-[10px] text-slate-500 lg:inline">⌘K</kbd>
       </button>
 
-      <nav className="flex flex-col gap-1">
-        {NAV.map(({ to, label, icon: Icon, end, id }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            data-testid={`nav-${id}`}
-            className={navCls}
-          >
-            <Icon className="h-4 w-4 shrink-0" />
-            <span className="hidden lg:inline">{label}</span>
-          </NavLink>
-        ))}
-      </nav>
       <MobileSessionsDrawer />
 
       <div className="mt-6 flex min-h-0 flex-1 flex-col"><FolderSessions /></div>
