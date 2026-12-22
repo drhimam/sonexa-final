@@ -60,6 +60,7 @@ chainlit.md
 
 # Deployment
 .vercel
+.wrangler/
 
 # Local workspace and generated project data
 .gitconfig
