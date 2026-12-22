@@ -122,10 +122,11 @@ function emailConfigured(env) {
 
 async function sendEmail(env, { to, name, subject, text, html }) {
   if (!emailConfigured(env)) throw new Error("Email delivery is not configured");
-  const response = await fetch(env.ZEPTOMAIL_API_URL || "https://cpaas.zoho.com/v1.1/email", {
+  const response = await fetch(env.ZEPTOMAIL_API_URL || "https://cpaas.zohocloud.ca/v1.1/email", {
     method: "POST",
     headers: {
       Authorization: `Zoho-enczapikey ${env.ZEPTOMAIL_API_KEY}`,
+      Accept: "application/json",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
