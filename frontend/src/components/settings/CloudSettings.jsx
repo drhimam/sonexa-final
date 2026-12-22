@@ -1,0 +1,173 @@
+import { useEffect, useState } from "react";
+import { CloudUpload, CloudDownload, Loader2, ChevronDown, Server } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useSettings } from "@/lib/settings";
+import { buildBackup, restoreBackup } from "@/lib/backup";
+import { fmtDate } from "@/lib/format";
+import * as cloud from "@/lib/cloud";
+import { Panel, Field, Row } from "./Panel";
+
+const Logo = ({ c, children }) => <div className={`flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-extrabold ${c}`}>{children}</div>;
+
+function CloudCard({ id, name, logo, blurb, cfg, onToggle, onBackup, onRestore, children, help }) {
+  const [busy, setBusy] = useState("");
+  const run = (kind, fn) => async () => {
+    setBusy(kind);
+    try {
+      await fn();
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy("");
+    }
+  };
+  return (
+    <div className={`rounded-xl border bg-[#12151E] p-6 transition-colors ${cfg.enabled ? "border-emerald-500/30" : "border-[#2E3548]"}`} data-testid={`cloud-card-${id}`}>
+      <div className="flex items-center gap-4">
+        {logo}
+        <div className="flex-1">
+          <div className="font-display text-base font-semibold text-white">{name}</div>
+          <div className="text-xs text-slate-400" data-testid={`cloud-status-${id}`}>
+            {cfg.enabled ? <span className="text-emerald-400">Connected{cfg.account ? ` · ${cfg.account}` : ""}</span> : blurb}
+            {cfg.lastSync && <span className="ml-2 font-mono text-[10px] text-slate-500">Last backup {fmtDate(cfg.lastSync)}</span>}
+          </div>
+        </div>
+        {busy === "toggle" && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
+        <Switch checked={cfg.enabled} onCheckedChange={(v) => run("toggle", () => onToggle(v))()} data-testid={`cloud-toggle-${id}`} />
+      </div>
+      <div className="mt-5 grid gap-4 md:grid-cols-2">{children}</div>
+      {cfg.enabled && (
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button onClick={run("backup", onBackup)} disabled={!!busy} className="bg-indigo-600 hover:bg-indigo-500" data-testid={`cloud-backup-${id}`}>
+            {busy === "backup" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CloudUpload className="mr-2 h-4 w-4" />}Back up now
+          </Button>
+          <Button variant="secondary" onClick={run("restore", onRestore)} disabled={!!busy} data-testid={`cloud-restore-${id}`}>
+            {busy === "restore" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CloudDownload className="mr-2 h-4 w-4" />}Restore
+          </Button>
+        </div>
+      )}
+      {help && (
+        <Collapsible className="mt-4">
+          <CollapsibleTrigger className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300" data-testid={`cloud-help-${id}`}><ChevronDown className="h-3.5 w-3.5" />Setup guide</CollapsibleTrigger>
+          <CollapsibleContent className="mt-2 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 text-xs leading-relaxed text-slate-400">{help}</CollapsibleContent>
+        </Collapsible>
+      )}
+    </div>
+  );
+}
+
+const Code = ({ children }) => <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 font-mono text-[11px] text-indigo-200">{children}</code>;
+
+export function CloudSettings() {
+  const { settings, update } = useSettings();
+  const c = settings.cloud;
+  const origin = window.location.origin;
+  const backupJson = () => buildBackup({ includeAudio: c.includeAudio, settings });
+  const done = (key, msg) => {
+    update(`cloud.${key}`, { lastSync: new Date().toISOString() });
+    toast.success(msg);
+  };
+  const restored = async (text) => {
+    const r = await restoreBackup(text);
+    toast.success(`Restored ${r.sessions} sessions and ${r.documents} documents`);
+  };
+
+  useEffect(() => {
+    cloud.loadGis().catch(() => {});
+  }, []);
+  useEffect(() => {
+    cloud.prepareMsal(c.onedrive.clientId);
+  }, [c.onedrive.clientId]);
+
+  const gd = {
+    toggle: async (v) => {
+      if (!v) return cloud.disconnectDrive(), update("cloud.gdrive", { enabled: false });
+      if (!c.gdrive.clientId.trim()) throw new Error("Add your Google OAuth Client ID first");
+      await cloud.getDriveToken(c.gdrive.clientId.trim());
+      update("cloud.gdrive", { enabled: true });
+      toast.success("Google Drive connected");
+    },
+    backup: async () => {
+      const t = await cloud.getDriveToken(c.gdrive.clientId.trim());
+      await cloud.driveUpload(t, await backupJson());
+      done("gdrive", "Backed up to Google Drive");
+    },
+    restore: async () => restored(await cloud.driveDownload(await cloud.getDriveToken(c.gdrive.clientId.trim()))),
+  };
+
+  const od = {
+    toggle: async (v) => {
+      if (!v) return cloud.oneDriveLogout(c.onedrive.clientId), update("cloud.onedrive", { enabled: false, account: "" });
+      const { account } = await cloud.oneDriveToken(c.onedrive.clientId.trim());
+      update("cloud.onedrive", { enabled: true, account });
+      toast.success("OneDrive connected");
+    },
+    backup: async () => {
+      const { token } = await cloud.oneDriveToken(c.onedrive.clientId.trim());
+      await cloud.oneDriveUpload(token, await backupJson());
+      done("onedrive", "Backed up to OneDrive");
+    },
+    restore: async () => restored(await cloud.oneDriveDownload((await cloud.oneDriveToken(c.onedrive.clientId.trim())).token)),
+  };
+
+  const wd = {
+    toggle: async (v) => {
+      if (!v) return update("cloud.webdav", { enabled: false });
+      await cloud.webdavTest(c.webdav);
+      update("cloud.webdav", { enabled: true });
+      toast.success("WebDAV connected");
+    },
+    backup: async () => {
+      await cloud.webdavUpload(c.webdav, await backupJson());
+      done("webdav", "Backed up to WebDAV");
+    },
+    restore: async () => restored(await cloud.webdavDownload(c.webdav)),
+  };
+
+  return (
+    <>
+      <Panel title="Cloud Integration Manager" description="Optional. Sync an encrypted-in-transit backup to storage you own. Tokens stay in this browser; Sonexa never sees your files." testId="cloud-manager-panel">
+        <Row title="Include audio in cloud backups" hint="Off keeps backups small (transcripts, docs, chats only).">
+          <Switch checked={c.includeAudio} onCheckedChange={(v) => update("cloud", { includeAudio: v })} data-testid="cloud-include-audio-switch" />
+        </Row>
+      </Panel>
+
+      <CloudCard
+        id="gdrive" name="Google Drive" cfg={c.gdrive} blurb="Back up to a Sonexa file in your Drive"
+        logo={<Logo c="bg-gradient-to-br from-emerald-500 via-amber-400 to-blue-500 text-white">G</Logo>}
+        onToggle={gd.toggle} onBackup={gd.backup} onRestore={gd.restore}
+        help={<ol className="list-decimal space-y-1 pl-4"><li>Google Cloud Console → enable <b>Google Drive API</b>.</li><li>Create an OAuth client ID of type <b>Web application</b>.</li><li>Add authorized JavaScript origin: <Code>{origin}</Code></li><li>Paste the Client ID here. Sonexa only gets access to files it creates (drive.file).</li></ol>}
+      >
+        <Field label="OAuth Client ID"><Input value={c.gdrive.clientId} onChange={(e) => update("cloud.gdrive", { clientId: e.target.value })} placeholder="xxxx.apps.googleusercontent.com" data-testid="gdrive-client-id-input" /></Field>
+      </CloudCard>
+
+      <CloudCard
+        id="onedrive" name="Microsoft OneDrive" cfg={c.onedrive} blurb="Back up to the Sonexa app folder in OneDrive"
+        logo={<Logo c="bg-[#0364B8] text-white">O</Logo>}
+        onToggle={od.toggle} onBackup={od.backup} onRestore={od.restore}
+        help={<ol className="list-decimal space-y-1 pl-4"><li>Microsoft Entra → App registrations → New registration (personal Microsoft accounts).</li><li>Authentication → add a <b>Single-page application</b> redirect URI: <Code>{origin}/auth/redirect</Code></li><li>API permissions → Microsoft Graph → Delegated → <b>Files.ReadWrite.AppFolder</b>.</li><li>Paste the Application (client) ID here.</li></ol>}
+      >
+        <Field label="Application (client) ID"><Input value={c.onedrive.clientId} onChange={(e) => update("cloud.onedrive", { clientId: e.target.value })} placeholder="00000000-0000-0000-0000-000000000000" data-testid="onedrive-client-id-input" /></Field>
+      </CloudCard>
+
+      <CloudCard
+        id="webdav" name="Custom WebDAV" cfg={c.webdav} blurb="Nextcloud, ownCloud, Synology, Box and more"
+        logo={<Logo c="bg-[#24293A] text-cyan-300"><Server className="h-5 w-5" /></Logo>}
+        onToggle={wd.toggle} onBackup={wd.backup} onRestore={wd.restore}
+        help={<p>Backups are written to <Code>/Sonexa/sonexa-backup.json</Code>. Public servers are reached through the stateless relay (nothing stored). For a NAS on your local network, enable “Connect directly” and allow CORS for <Code>{origin}</Code> on the server.</p>}
+      >
+        <Field label="Server URL"><Input value={c.webdav.url} onChange={(e) => update("cloud.webdav", { url: e.target.value })} placeholder="https://cloud.example.com/remote.php/dav/files/me" data-testid="webdav-url-input" /></Field>
+        <Field label="Username"><Input value={c.webdav.username} onChange={(e) => update("cloud.webdav", { username: e.target.value })} autoComplete="off" data-testid="webdav-username-input" /></Field>
+        <Field label="Password / app password"><Input type="password" value={c.webdav.password} onChange={(e) => update("cloud.webdav", { password: e.target.value })} autoComplete="new-password" data-testid="webdav-password-input" /></Field>
+        <div className="flex items-end justify-between rounded-lg border border-[#1f2433] px-3 py-2.5">
+          <span className="text-xs text-slate-400">Connect directly (local network)</span>
+          <Switch checked={c.webdav.direct} onCheckedChange={(v) => update("cloud.webdav", { direct: v })} data-testid="webdav-direct-switch" />
+        </div>
+      </CloudCard>
+    </>
+  );
+}

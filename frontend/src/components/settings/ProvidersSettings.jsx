@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { Eye, EyeOff, Loader2, PlugZap, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useSettings } from "@/lib/settings";
+import { TRANSCRIPTION_PRESETS, CHAT_PRESETS, testProvider, isConfigured } from "@/lib/providers";
+import { Panel, Field } from "./Panel";
+import { YoutubeSettings } from "./YoutubeSettings";
+
+const LANGS = [["auto", "Auto-detect"], ["en", "English"], ["es", "Spanish"], ["fr", "French"], ["de", "German"], ["pt", "Portuguese"], ["it", "Italian"], ["nl", "Dutch"], ["hi", "Hindi"], ["bn", "Bengali"], ["ar", "Arabic"], ["ja", "Japanese"], ["zh", "Chinese"]];
+
+function ProviderCard({ kind, title, description, presets }) {
+  const { settings, update } = useSettings();
+  const cfg = settings[kind];
+  const [show, setShow] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const preset = presets.find((p) => p.id === cfg.preset);
+  const set = (patch) => update(kind, patch);
+
+  const pickPreset = (id) => {
+    const p = presets.find((x) => x.id === id);
+    set({ preset: id, baseUrl: p.baseUrl || cfg.baseUrl, model: p.model || cfg.model, useRelay: p.local ? false : cfg.useRelay });
+  };
+
+  const test = async () => {
+    setTesting(true);
+    try {
+      const models = await testProvider(cfg);
+      toast.success(`Connected — ${models.length} model(s) available${models.length && !models.includes(cfg.model) ? `. Note: "${cfg.model}" wasn't listed.` : ""}`);
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  return (
+    <Panel
+      title={title}
+      description={description}
+      testId={`provider-card-${kind}`}
+      right={<span className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ${isConfigured(cfg) ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"}`} data-testid={`${kind}-provider-status`}>{isConfigured(cfg) ? "Configured" : "Not set"}</span>}
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field label="Provider">
+          <Select value={cfg.preset} onValueChange={pickPreset}>
+            <SelectTrigger data-testid={`${kind}-preset-select`}><SelectValue /></SelectTrigger>
+            <SelectContent>{presets.map((p) => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}</SelectContent>
+          </Select>
+        </Field>
+        <Field label="Model">
+          <Input value={cfg.model} onChange={(e) => set({ model: e.target.value })} placeholder="model id" data-testid={`${kind}-model-input`} />
+        </Field>
+        <Field label="Base URL" hint="Any OpenAI-compatible endpoint, ending in /v1">
+          <Input value={cfg.baseUrl} onChange={(e) => set({ baseUrl: e.target.value })} placeholder="https://api.example.com/v1" data-testid={`${kind}-baseurl-input`} />
+        </Field>
+        <Field label="API key" hint={preset?.local ? "Usually not needed for local servers" : "Stored only in this browser"}>
+          <div className="relative">
+            <Input type={show ? "text" : "password"} value={cfg.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder="sk-…" className="pr-10" data-testid={`${kind}-apikey-input`} />
+            <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300" data-testid={`${kind}-apikey-toggle`}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+          </div>
+        </Field>
+        {kind === "transcription" && (
+          <Field label="Default language">
+            <Select value={cfg.language} onValueChange={(v) => set({ language: v })}>
+              <SelectTrigger data-testid="transcription-language-select"><SelectValue /></SelectTrigger>
+              <SelectContent>{LANGS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+            </Select>
+          </Field>
+        )}
+        {kind === "chat" && (
+          <Field label={`Creativity (${cfg.temperature})`}>
+            <input type="range" min="0" max="1" step="0.1" value={cfg.temperature} onChange={(e) => set({ temperature: Number(e.target.value) })} className="w-full accent-indigo-500" data-testid="chat-temperature-input" />
+          </Field>
+        )}
+      </div>
+      <div className="mt-5 flex flex-col gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 sm:flex-row sm:items-center">
+        <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
+        <div className="flex-1 text-xs text-slate-400">
+          <div className="text-sm text-slate-200">Use privacy relay</div>
+          Requests go straight from your browser to the provider. Turn this on only if the provider blocks browser calls — Sonexa forwards them without storing or logging anything. Not available for local servers.
+        </div>
+        <Switch checked={cfg.useRelay} disabled={preset?.local} onCheckedChange={(v) => set({ useRelay: v })} data-testid={`${kind}-relay-switch`} />
+      </div>
+      <div className="mt-4 flex justify-end">
+        <Button variant="secondary" onClick={test} disabled={testing || !cfg.baseUrl} data-testid={`${kind}-test-btn`}>
+          {testing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlugZap className="mr-2 h-4 w-4" />}Test connection
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
+export function ProvidersSettings() {
+  return (
+    <>
+      <ProviderCard kind="transcription" title="Transcription provider" description="Speech-to-text. Use OpenAI, Groq, or a local Whisper server (e.g. Speaches / faster-whisper) on your machine." presets={TRANSCRIPTION_PRESETS} />
+      <YoutubeSettings />
+      <ProviderCard kind="chat" title="AI chat & document provider" description="Generates briefs, action items, posts and powers chat. Works with OpenAI, OpenRouter, Groq, Ollama or LM Studio." presets={CHAT_PRESETS} />
+    </>
+  );
+}

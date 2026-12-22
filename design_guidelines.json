@@ -1,0 +1,111 @@
+{
+  "app_name": "Sonexa.app",
+  "app_type": "saas_app",
+  "theme": {
+    "default_mode": "dark",
+    "theme_toggle": true,
+    "archetype": "THE PERFORMANCE PRO / TACTICAL STUDIO",
+    "palette": {
+      "background": "#0B0D12",
+      "surface_base": "#12151E",
+      "surface_elevated": "#1A1E2B",
+      "surface_hover": "#24293A",
+      "border": "#2E3548",
+      "border_accent": "rgba(99, 102, 241, 0.4)",
+      "text_primary": "#F8FAFC",
+      "text_secondary": "#94A3B8",
+      "text_muted": "#64748B",
+      "primary": "#6366F1",
+      "primary_hover": "#4F46E5",
+      "accent_amber": "#F59E0B",
+      "accent_emerald": "#10B981",
+      "accent_rose": "#F43F5E",
+      "accent_cyan": "#06B6D4"
+    }
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Plus Jakarta Sans, Outfit, sans-serif",
+      "style": "font-bold tracking-tight",
+      "h1": "text-3xl md:text-4xl font-extrabold tracking-tight",
+      "h2": "text-2xl md:text-3xl font-bold tracking-tight",
+      "h3": "text-xl md:text-2xl font-semibold",
+      "h4": "text-lg font-semibold"
+    },
+    "body": {
+      "font_family": "Inter, system-ui, sans-serif",
+      "base": "text-sm text-slate-300 leading-relaxed",
+      "small": "text-xs text-slate-400"
+    },
+    "mono": {
+      "font_family": "JetBrains Mono, monospace",
+      "style": "font-mono text-xs tracking-wide"
+    },
+    "folder_rule": "CRITICAL: All folder names MUST be forced UPPERCASE in UI rendering and input handlers (`text.toUpperCase()` / `uppercase` class)."
+  },
+  "layout_architecture": {
+    "structure": "Desktop-first responsive studio dashboard with left navigation sidebar, main collapsible folder/session browser, multi-pane session workspace (Audio Timeline Player + Transcript + Generated Docs + AI Chat), and modal dialogs.",
+    "sidebar": {
+      "width": "w-64",
+      "background": "bg-[#0B0D12]",
+      "items": [
+        "Folders & Sessions Dashboard",
+        "New Recording / Session",
+        "Custom Prompt Templates",
+        "Local Storage & Cloud Sync",
+        "Settings (AI, Providers, Billing)"
+      ]
+    },
+    "dashboard_view": {
+      "folder_list": "Display user-created folders in forced UPPERCASE (e.g., 'MEETINGS', 'PODCASTS', 'CLIENT BRIEFS'). Each folder acts as an accordion container (collapsible by default, expandable with smooth animation).",
+      "session_cards": "Inside each folder, render sessions with timestamp, duration badge, audio source icon (mic, system audio, URL, upload), status pill (Transcribed, Processing, Local-only), and quick actions (Play, Open Workspace, Delete)."
+    },
+    "new_session_dialog": {
+      "required_steps": "1. Mandatory folder selection or inline 'Create New Folder' option (forced UPPERCASE). 2. Choose input source: Microphone, System Audio (Zoom/Teams), Audio/Video File Upload, or Media URL. 3. Configure local vs cloud AI model preference."
+    },
+    "session_workspace": {
+      "timeline_player": "Interactive audio waveform / timeline bar with playback speed controls (0.75x to 2.0x), waveform visualization, timestamp seek sync with transcript.",
+      "transcript_pane": "Timestamped speaker segments with search filter, inline text edit mode, copy timestamps, speaker name tagger.",
+      "doc_generator_pane": "Template switcher (Brief, Action Items, Blog Post, Study Notes, Custom Prompts), AI generate trigger button, markdown renderer, export options (Markdown, PDF, TXT).",
+      "ai_chat_pane": "Collapsible side drawer or embedded tab for context-aware Q&A on the current transcript."
+    }
+  },
+  "key_features_to_build": {
+    "folder_management": "Create/Rename/Delete folders with mandatory upper-casing. Collapsible folder view showing session count.",
+    "session_creation": "Mock live audio recorder with visual sound wave meter, drag-and-drop audio/video upload, YouTube/Zoom URL transcriber input.",
+    "transcript_and_docs": "Full transcript viewer linked to audio waveform. Instant generation of Brief, Action Items, Blog Post, Study Notes, and user-defined Custom Document Prompts.",
+    "templates_manager": "Custom prompt editor where users can write system prompts and output schemas for specialized document generation.",
+    "local_first_storage_manager": "Visual breakdown of IndexedDB / Local Storage usage (e.g. 142.5 MB used of Local Storage), manual 'Export Database Backup' (.json/.sqlite export mock download button).",
+    "cloud_integration_manager": "Toggles and credential settings for Google Drive, Microsoft OneDrive, Custom WebDAV (URL, Username, Password inputs) for optional cloud sync.",
+    "settings_panel": "Transcription Provider (Local Whisper vs OpenAI Compatible API), AI Chat Model Provider (Local Ollama/LM Studio vs OpenAI/Claude API Key), User Profile, Subscription & Billing (mocked PayPal billing), Preferences (Theme, Language, Auto-transcribe)."
+  },
+  "component_styling_rules": {
+    "buttons": {
+      "primary": "bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-lg shadow-sm shadow-indigo-950/50 transition-all active:scale-[0.98] cursor-pointer",
+      "secondary": "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium px-4 py-2 rounded-lg transition-all cursor-pointer",
+      "action_amber": "bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer"
+    },
+    "cards_and_panels": "bg-[#12151E] border border-[#2E3548] rounded-xl p-5 shadow-xl backdrop-blur-md",
+    "inputs_and_selects": "bg-[#1A1E2B] border border-[#2E3548] focus:border-indigo-500 text-slate-100 placeholder-slate-500 rounded-lg px-3 py-2 text-sm outline-none transition-colors",
+    "dropdowns": "CRITICAL: Explicit bg-[#1A1E2B] or bg-[#12151E] with border border-[#2E3548] and shadow-2xl. NEVER transparent.",
+    "testing_attributes": "All interactive buttons, inputs, tabs, modals, and list items MUST include data-testid (e.g. data-testid='start-recording-btn', data-testid='folder-accordion-MEETINGS', data-testid='export-db-backup-btn', data-testid='connect-webdav-btn')."
+  },
+  "image_urls": {
+    "studio_mic": "https://images.unsplash.com/photo-1589903308904-1010c2294adc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwyfHxhdWRpbyUyMHdhdmVmb3JtJTIwc3R1ZGlvJTIwbWljcm9waG9uZSUyMHRyYW5zY3JpcHQlMjBkZXNrdG9wJTIwYXBwfGVufDB8fHx8MTc5MzQ3OTQ3NXww&ixlib=rb-4.1.0&q=85",
+    "dark_studio_setup": "https://images.unsplash.com/photo-1640957454144-392c8b05d5a5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwzfHxhdWRpbyUyMHdhdmVmb3JtJTIwc3R1ZGlvJTIwbWljcm9waG9uZSUyMHRyYW5zY3JpcHQlMjBkZXNrdG9wJTIwYXBwfGVufDB8fHx8MTc5MzQ3OTQ3NXww&ixlib=rb-4.1.0&q=85",
+    "daw_monitor_view": "https://images.unsplash.com/photo-1632582204758-5ac65783517a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwxfHxhdWRpbyUyMHdhdmVmb3JtJTIwc3R1ZGlvJTIwbWljcm9waG9uZSUyMHRyYW5zY3JpcHQlMjBkZXNrdG9wJTIwYXBwfGVufDB8fHx8MTc5MzQ3OTQ3NXww&ixlib=rb-4.1.0&q=85",
+    "waveform_headphones": "https://images.unsplash.com/photo-1595598237436-bf64a3bf18cd?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHw0fHxhdWRpbyUyMHdhdmVmb3JtJTIwc3R1ZGlvJTIwbWljcm9waG9uZSUyMHRyYW5zY3JpcHQlMjBkZXNrdG9wJTIwYXBwfGVufDB8fHx8MTc5MzQ3OTQ3NXww&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "1. Read this guidelines file thoroughly before creating or modifying code.",
+    "2. All files to be edited/created must be standard Javascript (.js and .jsx files). Do NOT use .tsx files.",
+    "3. Implement the main application in `/app/frontend/src/` with a clean modular structure (components for Sidebar, FolderDashboard, SessionWorkspace, AudioPlayer, TranscriptViewer, DocumentGenerator, AIChatDrawer, CustomTemplatesManager, StorageAndCloudSettings, ProviderSettings).",
+    "4. Ensure ALL folder names entered by the user or pre-populated in state are automatically converted to UPPERCASE (e.g., 'MEETINGS', 'INTERVIEWS', 'LEGAL BRIEFS').",
+    "5. Folders on the main dashboard must be collapsible accordions (collapsed by default as requested in prompt). Clicking a folder header toggles its list of session items.",
+    "6. When creating a session, open a rich dialog that forces folder selection (or instant creation) and allows audio input via microphone, system sound, audio/video upload, or media URL.",
+    "7. Include interactive Audio Waveform / Timeline playback synced with transcript timestamps.",
+    "8. Include Document Generation view supporting Brief, Action Items, Blog Post, Study Notes, and Custom User Prompts.",
+    "9. Add Settings tabs for Transcription Provider, AI Chat Provider (Local vs OpenAI-compatible), Local-First Storage Usage gauge + 'Export Database Backup' button, and Cloud Integration Manager (Google Drive, Microsoft OneDrive, WebDAV credentials).",
+    "10. Include `data-testid` on all interactive buttons, inputs, tabs, and collapsible headers."
+  ]
+}
