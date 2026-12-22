@@ -7,6 +7,7 @@ const LOGIN_WINDOW = 15 * 60 * 1000;
 const LOGIN_LOCK = 15 * 60 * 1000;
 const LOGIN_LIMIT = 10;
 const PASSWORD_ITERATIONS = 310000;
+const PBKDF2_MAX_ITERATIONS = 100000;
 const DUMMY_SALT = "a5e69d5ce67e462cbb709a3f12a638ad";
 const encoder = new TextEncoder();
 
@@ -43,13 +44,27 @@ async function sha256(value) {
 }
 
 async function hashPassword(password, saltHex, iterations = PASSWORD_ITERATIONS) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt: hexToBytes(saltHex), iterations, hash: "SHA-256" },
-    key,
-    256,
-  );
-  return bytesToHex(new Uint8Array(bits));
+  if (!Number.isSafeInteger(iterations) || iterations < 1) throw new Error("Invalid password hash iteration count");
+  const salt = hexToBytes(saltHex);
+  let input = encoder.encode(password);
+  let remaining = iterations;
+  let stage = 0;
+  while (remaining > 0) {
+    const stageSalt = new Uint8Array(salt.length + 4);
+    stageSalt.set(salt);
+    new DataView(stageSalt.buffer).setUint32(salt.length, stage);
+    const key = await crypto.subtle.importKey("raw", input, "PBKDF2", false, ["deriveBits"]);
+    const stageIterations = Math.min(PBKDF2_MAX_ITERATIONS, remaining);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: stageSalt, iterations: stageIterations, hash: "SHA-256" },
+      key,
+      256,
+    );
+    input = new Uint8Array(bits);
+    remaining -= stageIterations;
+    stage += 1;
+  }
+  return bytesToHex(input);
 }
 
 function equalSecret(left, right) {
@@ -421,7 +436,11 @@ export async function onRequest({ request, env }) {
     if (route === "/api/auth/reset-password") return await resetPassword(request, env);
     return error("Not found.", 404);
   } catch (cause) {
-    console.error("Auth API request failed", route, cause instanceof Error ? cause.name : "UnknownError");
+    console.error(
+      "Auth API request failed",
+      route,
+      cause instanceof Error ? `${cause.name}: ${cause.message}` : "UnknownError",
+    );
     return error("The request could not be completed. Please try again.", 500);
   }
 }
