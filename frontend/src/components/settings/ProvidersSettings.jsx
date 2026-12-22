@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useSettings } from "@/lib/settings";
 import { TRANSCRIPTION_PRESETS, CHAT_PRESETS, testProvider, isConfigured, isRelayConfigured } from "@/lib/providers";
 import { Panel, Field } from "./Panel";
@@ -133,6 +134,8 @@ function ProviderCard({ kind, title, description, presets }) {
 
 export function ProvidersSettings() {
   const { providerVault } = useSettings();
+  const [confirmLegacyImport, setConfirmLegacyImport] = useState(false);
+  const [confirmLegacyDiscard, setConfirmLegacyDiscard] = useState(false);
   if (providerVault.status !== "unlocked") return <ProviderVaultGate />;
   return (
     <>
@@ -156,9 +159,52 @@ export function ProvidersSettings() {
           </Button>
         </div>
       </Panel>
+      {providerVault.hasLegacySettings && (
+        <Panel title="Older provider settings found" testId="provider-vault-legacy-settings">
+          <p className="text-sm leading-relaxed text-slate-400">
+            This browser still has provider settings from before account encryption. They have not been merged into this account. Importing will replace the current provider settings in your encrypted vault.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setConfirmLegacyImport(true)} data-testid="provider-vault-import-legacy">
+              Import and encrypt
+            </Button>
+            <Button variant="ghost" className="text-rose-300 hover:text-rose-200" onClick={() => setConfirmLegacyDiscard(true)} data-testid="provider-vault-discard-legacy">
+              Discard old settings
+            </Button>
+          </div>
+        </Panel>
+      )}
       <ProviderCard kind="transcription" title="Transcription provider" description="Speech-to-text with Deepgram, OpenAI Whisper, Groq Whisper, or a local Whisper server (e.g. Speaches / faster-whisper)." presets={TRANSCRIPTION_PRESETS} />
       <YoutubeSettings />
       <ProviderCard kind="chat" title="AI chat & document provider" description="Generates briefs, action items, posts and powers chat. Works with OpenAI, OpenRouter, Groq, Ollama or LM Studio." presets={CHAT_PRESETS} />
+      <ConfirmDialog
+        open={confirmLegacyImport}
+        onOpenChange={setConfirmLegacyImport}
+        title="Replace provider settings with this browser's copy?"
+        description="This will encrypt and save the older browser settings, replacing the provider settings currently saved to your account."
+        confirmLabel="Import settings"
+        onConfirm={async () => {
+          try {
+            await providerVault.importLegacy();
+            toast.success("Older provider settings encrypted and imported");
+            setConfirmLegacyImport(false);
+          } catch (error) {
+            toast.error(error.message);
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={confirmLegacyDiscard}
+        onOpenChange={setConfirmLegacyDiscard}
+        title="Discard older browser settings?"
+        description="This permanently removes the old provider settings from browser storage. It does not change the encrypted settings saved to your account."
+        confirmLabel="Discard settings"
+        onConfirm={() => {
+          providerVault.discardLegacy();
+          setConfirmLegacyDiscard(false);
+          toast.success("Older browser settings removed");
+        }}
+      />
     </>
   );
 }

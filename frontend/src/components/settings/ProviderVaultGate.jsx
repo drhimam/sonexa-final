@@ -88,6 +88,11 @@ export default function ProviderVaultGate() {
 
         {providerVault.error && <p className="mb-4 text-sm text-rose-300" role="alert">{providerVault.error}</p>}
         {providerVault.saveError && <p className="mb-4 text-sm text-rose-300" role="alert">{providerVault.saveError}</p>}
+        {!creating && providerVault.hasLegacySettings && (
+          <p className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-100">
+            Older provider settings from this browser were found. They are not merged automatically; after unlocking, you can choose to import or discard them.
+          </p>
+        )}
 
         <form onSubmit={submit} className="max-w-md space-y-4">
           {providerVault.needsAccountPassword && (
@@ -139,7 +144,7 @@ export default function ProviderVaultGate() {
               {providerVault.hasLegacySettings && (
                 <label className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-100">
                   <input type="checkbox" checked={importLegacy} onChange={(event) => setImportLegacy(event.target.checked)} className="mt-0.5 accent-indigo-500" data-testid="provider-vault-import-legacy" />
-                  <span>Import and encrypt existing provider settings from this browser into your account vault.</span>
+                  <span>Import and encrypt existing provider settings from this browser into your account vault. If unchecked, they will be discarded when the vault is created.</span>
                 </label>
               )}
             </>

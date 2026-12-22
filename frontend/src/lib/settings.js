@@ -90,15 +90,16 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(localSettingsPayload(settings)));
+      const local = localSettingsPayload(settings);
+      if (legacyProviders) Object.assign(local, legacyProviders);
+      localStorage.setItem(KEY, JSON.stringify(local));
     } catch (error) {
       setVaultError(`Browser settings could not be saved: ${error.message}`);
     }
-  }, [settings]);
+  }, [legacyProviders, settings]);
 
   useEffect(() => {
     if (!user) {
-      if (activeUserId.current) setLegacyProviders(null);
       activeUserId.current = null;
       loadedUserId.current = null;
       setVaultStatus("signed-out");
@@ -114,7 +115,6 @@ export function SettingsProvider({ children }) {
     }
     if (authStatus !== "signed-in" || loadedUserId.current === user.id) return undefined;
 
-    if (activeUserId.current) setLegacyProviders(null);
     if (activeUserId.current !== user.id) loadedUserId.current = null;
     activeUserId.current = user.id;
     setVaultStatus("loading");
@@ -241,6 +241,21 @@ export function SettingsProvider({ children }) {
     setSettings((current) => ({ ...current, ...providerSettingsFrom(DEFAULTS) }));
   }, []);
 
+  const importLegacyProviderSettings = useCallback(async () => {
+    if (vaultStatus !== "unlocked" || !legacyProviders || !vaultKey || !vaultSalt || !user) {
+      throw new Error("Unlock the provider vault before importing old browser settings.");
+    }
+    const providers = providerSettingsFrom(legacyProviders);
+    await saveProviderSnapshot(providers, vaultKey, vaultSalt, user.id);
+    lastSavedProviders.current = JSON.stringify(providers);
+    setSettings((current) => ({ ...current, ...providers }));
+    setLegacyProviders(null);
+  }, [legacyProviders, saveProviderSnapshot, user, vaultKey, vaultSalt, vaultStatus]);
+
+  const discardLegacyProviderSettings = useCallback(() => {
+    setLegacyProviders(null);
+  }, []);
+
   const reloadVault = useCallback(async () => {
     setVaultStatus("loading");
     setVaultError("");
@@ -340,6 +355,8 @@ export function SettingsProvider({ children }) {
         reset: resetVault,
         reload: reloadVault,
         lock: lockVault,
+        importLegacy: importLegacyProviderSettings,
+        discardLegacy: discardLegacyProviderSettings,
       },
     },
   }, children);
