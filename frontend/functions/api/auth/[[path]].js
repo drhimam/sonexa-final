@@ -140,8 +140,22 @@ async function sendEmail(env, { to, name, subject, text, html }) {
     }),
   });
   if (!response.ok) {
-    await response.text();
-    console.error("ZeptoMail rejected account email", response.status);
+    const responseText = await response.text();
+    let providerError = "";
+    try {
+      const responseData = JSON.parse(responseText);
+      const details = responseData.error && typeof responseData.error === "object"
+        ? responseData.error
+        : responseData;
+      const code = typeof details.code === "string" ? details.code : "";
+      const message = typeof details.message === "string"
+        ? details.message.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").slice(0, 160)
+        : "";
+      providerError = [code, message].filter(Boolean).join(": ");
+    } catch {
+      providerError = "Unparseable provider response";
+    }
+    console.error("ZeptoMail rejected account email", response.status, providerError);
     throw new Error(`Email provider rejected the message (${response.status})`);
   }
 }
