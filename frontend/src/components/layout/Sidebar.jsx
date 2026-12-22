@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Settings, Plus, Search, FolderTree, LogOut } from "lucide-react";
+import { Settings, Plus, Search, FolderTree, LogOut, MoreHorizontal, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useNewSession } from "@/components/session/NewSessionContext";
 import { useSearch } from "@/components/search/SearchContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { db } from "@/lib/db";
 import { fmtTime } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/AuthContext";
-
-const navCls = ({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${isActive ? "bg-[#1A1E2B] text-white" : "text-slate-400 hover:bg-[#12151E] hover:text-slate-200"}`;
 
 function MobileSessionsDrawer() {
   const [open, setOpen] = useState(false);
@@ -53,20 +52,38 @@ function UserBlock() {
     }
   };
   return (
-    <div className="mt-4 space-y-1 border-t border-[#1f2433] pt-4" data-testid="sidebar-user-block">
-      <NavLink to="/app/settings/profile" className="flex items-center gap-3 rounded-lg px-1.5 py-1.5 hover:bg-[#12151E]" data-testid="sidebar-user-profile">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 font-display text-xs font-bold text-white">{initials}</div>
-        <div className="hidden min-w-0 lg:block">
-          <div className="truncate text-sm font-medium text-slate-100" data-testid="sidebar-user-name">{name}</div>
-          <div className="truncate text-[11px] text-slate-500">{user?.email}</div>
-        </div>
-      </NavLink>
-      <NavLink to="/app/settings" className={navCls} data-testid="nav-settings">
-        <Settings className="h-4 w-4 shrink-0" /><span className="hidden lg:inline">Settings</span>
-      </NavLink>
-      <button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-[#12151E] hover:text-slate-200" data-testid="logout-button">
-        <LogOut className="h-4 w-4 shrink-0" /><span className="hidden lg:inline">Sign out</span>
-      </button>
+    <div className="mt-4 border-t border-[#1f2433] pt-4" data-testid="sidebar-user-block">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="flex w-full items-center justify-center gap-2 rounded-lg px-1.5 py-2 text-left hover:bg-[#12151E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:justify-start" aria-label="Account menu" title="Account menu" data-testid="sidebar-account-menu">
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 font-display text-xs font-bold text-white lg:flex">{initials}</div>
+            <div className="hidden min-w-0 flex-1 lg:block">
+              <div className="truncate text-sm font-medium text-slate-100" data-testid="sidebar-user-name">{name}</div>
+              <div className="truncate text-[11px] text-slate-500" data-testid="sidebar-user-email">{user?.email}</div>
+            </div>
+            <MoreHorizontal className="h-4 w-4 shrink-0 text-slate-400 lg:ml-auto" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="top" align="end" className="w-56 border-[#2E3548] bg-[#12151E] text-slate-200">
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col gap-1">
+              <span className="truncate text-sm font-medium text-white">{name}</span>
+              {user?.email && <span className="truncate text-xs text-slate-400">{user.email}</span>}
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild data-testid="sidebar-user-profile">
+            <NavLink to="/app/settings/profile"><UserRound />Profile</NavLink>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild data-testid="nav-settings">
+            <NavLink to="/app/settings"><Settings />Settings</NavLink>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => logout()} className="text-rose-400 focus:text-rose-300" data-testid="logout-button">
+            <LogOut />Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
