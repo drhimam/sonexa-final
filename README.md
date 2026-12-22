@@ -2,6 +2,8 @@
 
 Sonexa is a local-first transcription workspace. It records or imports audio, organizes transcripts and documents, and connects to AI and cloud-storage providers configured by the user.
 
+Live site: <https://sonexa.app/>
+
 ## Project layout
 
 - `frontend/` — React single-page application.
@@ -28,3 +30,5 @@ Configure the Cloudflare Pages project with:
 - Environment variable: `REACT_APP_BACKEND_URL` set to the deployed API base URL
 
 Without a backend URL, the static frontend can still be hosted, but features that call the API will not work.
+
+The canonical site origin is `https://sonexa.app`. For cloud storage sign-in, add this origin to the Google OAuth client's authorized JavaScript origins and register `https://sonexa.app/auth/redirect` as the Microsoft SPA redirect URI.
