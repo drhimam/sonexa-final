@@ -8,6 +8,7 @@ export const DEFAULTS = {
   chat: { preset: "openai", baseUrl: "https://api.openai.com/v1", apiKey: "", model: "gpt-4o-mini", useRelay: false, temperature: 0.3 },
   cloud: {
     includeAudio: false,
+    includeProviderApiKeys: false,
     gdrive: { enabled: false, clientId: process.env.REACT_APP_GOOGLE_CLIENT_ID || "", apiKey: "", lastSync: null },
     onedrive: { enabled: false, clientId: process.env.REACT_APP_MS_CLIENT_ID || "", lastSync: null, account: "" },
     webdav: { enabled: false, url: "", username: "", password: "", direct: false, lastSync: null },

@@ -240,21 +240,11 @@ export function NewSessionDialog({ open, onOpenChange, source: initialSource, fo
           )}
           {source === "gdrive" && (
             <div className="space-y-2">
-              {!settings.cloud.gdrive.clientId.trim() || !settings.cloud.gdrive.apiKey?.trim() ? (
-                <div className="flex flex-col gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center">
-                  <KeyRound className="h-5 w-5 shrink-0 text-amber-300" />
-                  <p className="flex-1 text-sm text-amber-100">Add your Google OAuth Client ID and Picker API key in Cloud Sync settings to choose a Drive file.</p>
-                  <Button variant="secondary" onClick={() => { onOpenChange(false); navigate("/settings/cloud"); }}>Open settings</Button>
-                </div>
-              ) : (
-                <>
-                  <Button variant="secondary" onClick={chooseGoogleFile} disabled={cloudBusy} data-testid="gdrive-choose-file-btn">
-                    {cloudBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cloud className="h-4 w-4" />}
-                    {cloudFile?.name || "Choose from Google Drive"}
-                  </Button>
-                  <p className="text-[11px] text-slate-500">Only the file you select is read and copied to this device.</p>
-                </>
-              )}
+              <Button variant="secondary" onClick={chooseGoogleFile} disabled={cloudBusy} data-testid="gdrive-choose-file-btn">
+                {cloudBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cloud className="h-4 w-4" />}
+                {cloudFile?.name || "Choose from Google Drive"}
+              </Button>
+              <p className="text-[11px] text-slate-500">Connects with Google without custom credentials. Only the file you select is read and copied to this device.</p>
             </div>
           )}
           {source === "onedrive" && (

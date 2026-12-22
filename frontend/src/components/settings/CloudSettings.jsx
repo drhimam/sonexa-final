@@ -66,20 +66,28 @@ export function CloudSettings() {
   const { settings, update, replace } = useSettings();
   const c = settings.cloud;
   const origin = window.location.origin;
-  const backupJson = () => buildBackup({ includeAudio: c.includeAudio, settings });
+  const backupJson = async () => {
+    const json = await buildBackup({ includeAudio: c.includeAudio, settings });
+    return c.includeProviderApiKeys ? json : cloud.stripProviderApiKeys(json);
+  };
   const done = (key, msg) => {
     update(`cloud.${key}`, { lastSync: new Date().toISOString() });
     toast.success(msg);
   };
   const restored = async (text) => {
     const r = await restoreBackup(text);
-    if (r.settings) replace(r.settings);
+    if (r.settings) {
+      const restoredSettings = { ...settings, ...r.settings };
+      ["transcription", "youtube", "chat"].forEach((provider) => {
+        const incoming = r.settings[provider] || {};
+        restoredSettings[provider] = { ...settings[provider], ...incoming };
+        if (!Object.prototype.hasOwnProperty.call(incoming, "apiKey")) restoredSettings[provider].apiKey = settings[provider].apiKey;
+      });
+      replace(restoredSettings);
+    }
     toast.success(`Restored ${r.sessions} sessions, ${r.documents} documents and ${r.audio} media files`);
   };
 
-  useEffect(() => {
-    cloud.loadGis().catch(() => {});
-  }, []);
   useEffect(() => {
     cloud.prepareMsal(c.onedrive.clientId);
   }, [c.onedrive.clientId]);
@@ -87,17 +95,16 @@ export function CloudSettings() {
   const gd = {
     toggle: async (v) => {
       if (!v) return cloud.disconnectDrive(), update("cloud.gdrive", { enabled: false });
-      if (!c.gdrive.clientId.trim()) throw new Error("Add your Google OAuth Client ID first");
-      await cloud.getDriveToken(c.gdrive.clientId.trim());
+      await cloud.getDriveToken(c.gdrive.clientId, cloud.googleDriveBackupScope());
       update("cloud.gdrive", { enabled: true });
       toast.success("Google Drive connected");
     },
     backup: async () => {
-      const t = await cloud.getDriveToken(c.gdrive.clientId.trim());
+      const t = await cloud.getDriveToken(c.gdrive.clientId, cloud.googleDriveBackupScope());
       await cloud.driveUpload(t, await backupJson());
       done("gdrive", "Backed up to Google Drive");
     },
-    restore: async () => restored(await cloud.driveDownload(await cloud.getDriveToken(c.gdrive.clientId.trim()))),
+    restore: async () => restored(await cloud.driveDownload(await cloud.getDriveToken(c.gdrive.clientId, cloud.googleDriveBackupScope()))),
   };
 
   const od = {
@@ -131,9 +138,12 @@ export function CloudSettings() {
 
   return (
     <>
-      <Panel title="Cloud Integration Manager" description="Optional. Backups go directly to storage you own. They include your saved settings and API keys; protect access to your cloud account. Sonexa never receives your files." testId="cloud-manager-panel">
+      <Panel title="Cloud Integration Manager" description="Optional. Backups go directly to storage you own. Audio and saved provider API keys are excluded by default. Sonexa never receives your files." testId="cloud-manager-panel">
         <Row title="Include audio in cloud backups" hint="Off keeps backups small (transcripts, docs, chats only).">
           <Switch checked={c.includeAudio} onCheckedChange={(v) => update("cloud", { includeAudio: v })} data-testid="cloud-include-audio-switch" />
+        </Row>
+        <Row title="Include saved provider API keys" hint="Off removes transcription, YouTube, and chat API keys from cloud backup copies.">
+          <Switch checked={c.includeProviderApiKeys} onCheckedChange={(v) => update("cloud", { includeProviderApiKeys: v })} data-testid="cloud-include-api-keys-switch" />
         </Row>
       </Panel>
 
@@ -141,10 +151,21 @@ export function CloudSettings() {
         id="gdrive" name="Google Drive" cfg={c.gdrive} blurb="Back up to a Sonexa file in your Drive"
         logo={<Logo c="bg-gradient-to-br from-emerald-500 via-amber-400 to-blue-500 text-white">G</Logo>}
         onToggle={gd.toggle} onBackup={gd.backup} onRestore={gd.restore}
-        help={<ol className="list-decimal space-y-1 pl-4"><li>Google Cloud Console → enable <b>Google Drive API</b> and <b>Google Picker API</b>.</li><li>Create an OAuth client ID of type <b>Web application</b>, and an API key with the Picker API enabled.</li><li>Add authorized JavaScript origin: <Code>{origin}</Code></li><li>Paste both values here. Sonexa only reads files you select (drive.file).</li></ol>}
+        help={<ol className="list-decimal space-y-1 pl-4"><li>On <b>sonexa.app</b>, Google Drive backup works out of the box with Sonexa's built-in OAuth client.</li><li>Custom credentials are only needed when self-hosting or using your own Google Cloud project.</li><li>For a custom project, enable the Google Drive API and Google Picker API, create a web OAuth client and (optionally) an API key, then authorize your app origin: <Code>{origin}</Code>.</li><li>Enter custom values under <b>Advanced: Use custom Google Cloud project</b>. Sonexa requests only the non-sensitive <Code>drive.file</Code> permission.</li></ol>}
       >
-        <Field label="OAuth Client ID"><Input value={c.gdrive.clientId} onChange={(e) => update("cloud.gdrive", { clientId: e.target.value })} placeholder="xxxx.apps.googleusercontent.com" data-testid="gdrive-client-id-input" /></Field>
-        <Field label="Google Picker API Key"><Input value={c.gdrive.apiKey || ""} onChange={(e) => update("cloud.gdrive", { apiKey: e.target.value })} placeholder="AIza…" data-testid="gdrive-api-key-input" /></Field>
+        <Collapsible className="col-span-full">
+          <CollapsibleTrigger className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300" data-testid="gdrive-advanced-trigger">
+            <ChevronDown className="h-3.5 w-3.5" />Advanced: Use custom Google Cloud project
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-3 grid gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 md:grid-cols-2">
+            <Field label="OAuth Client ID (optional)">
+              <Input value={c.gdrive.clientId} onChange={(e) => update("cloud.gdrive", { clientId: e.target.value })} placeholder="Built-in client used when blank" data-testid="gdrive-client-id-input" />
+            </Field>
+            <Field label="Google Picker API Key (optional)">
+              <Input value={c.gdrive.apiKey || ""} onChange={(e) => update("cloud.gdrive", { apiKey: e.target.value })} placeholder="Only for your custom project" data-testid="gdrive-api-key-input" />
+            </Field>
+          </CollapsibleContent>
+        </Collapsible>
       </CloudCard>
 
       <CloudCard

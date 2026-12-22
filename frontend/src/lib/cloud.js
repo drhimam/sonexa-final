@@ -2,8 +2,36 @@ import { PublicClientApplication } from "@azure/msal-browser";
 import { RELAY } from "./providers";
 
 const BACKUP = "sonexa-backup.json";
+const GOOGLE_OAUTH_CLIENT_ID = "404421285143-kf97s39elk4icrqeb80t37h2vbmc53nf.apps.googleusercontent.com";
+const DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+const DRIVE_APPDATA_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+const MAX_DRIVE_RETRIES = 4;
 
-/* ---------- Google Drive (browser-only token flow, drive.file scope) ---------- */
+export const GOOGLE_DRIVE_CONFIG = {
+  clientId: process.env.REACT_APP_GOOGLE_CLIENT_ID || GOOGLE_OAUTH_CLIENT_ID,
+  backupFileName: "sonexa-backup.json",
+  storageKeyPrefix: "sonexa",
+  storageMode: "drive",
+};
+
+export const googleDriveClientId = (clientId) => (typeof clientId === "string" && clientId.trim()) || GOOGLE_DRIVE_CONFIG.clientId;
+export const googleDriveBackupScope = () => (GOOGLE_DRIVE_CONFIG.storageMode === "appData" ? DRIVE_APPDATA_SCOPE : DRIVE_FILE_SCOPE);
+export const googleDriveBackupIdKey = () => `${GOOGLE_DRIVE_CONFIG.storageKeyPrefix}.googleDrive.backupFileId.${GOOGLE_DRIVE_CONFIG.storageMode}`;
+
+export function stripProviderApiKeys(json) {
+  const backup = JSON.parse(json);
+  if (backup.settings) {
+    backup.settings = { ...backup.settings };
+    ["transcription", "youtube", "chat"].forEach((provider) => {
+      if (!backup.settings[provider]) return;
+      backup.settings[provider] = { ...backup.settings[provider] };
+      delete backup.settings[provider].apiKey;
+    });
+  }
+  return JSON.stringify(backup);
+}
+
+/* ---------- Google Drive (browser-only token flow) ---------- */
 let gisPromise = null;
 export function loadGis() {
   if (!gisPromise)
@@ -22,20 +50,32 @@ export function loadGis() {
   return gisPromise;
 }
 
-let gTok = null;
-export function getDriveToken(clientId) {
-  if (gTok && gTok.clientId === clientId && gTok.exp > Date.now() + 60000) return Promise.resolve(gTok.token);
-  if (!window.google?.accounts?.oauth2) return Promise.reject(new Error("Google sign-in is still loading, try again in a moment."));
+const gTokens = new Map();
+export async function getDriveToken(clientId, scope = DRIVE_FILE_SCOPE) {
+  const resolvedClientId = googleDriveClientId(clientId);
+  await loadGis();
+  const cacheKey = `${resolvedClientId}:${scope}`;
+  const cached = gTokens.get(cacheKey);
+  if (cached && cached.exp > Date.now() + 60000) return cached.token;
+  if (cached) gTokens.delete(cacheKey);
+  const oauth = window.google?.accounts?.oauth2;
+  if (!oauth) throw new Error("Could not initialize Google sign-in");
   return new Promise((resolve, reject) => {
-    const tc = window.google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
-      scope: "https://www.googleapis.com/auth/drive.file",
+    const tc = oauth.initTokenClient({
+      client_id: resolvedClientId,
+      scope,
       callback: (r) => {
-        if (r.error) return reject(new Error(r.error_description || r.error));
-        gTok = { token: r.access_token, exp: Date.now() + r.expires_in * 1000, clientId };
+        if (r.error) {
+          gTokens.delete(cacheKey);
+          return reject(new Error(r.error_description || r.error));
+        }
+        gTokens.set(cacheKey, { token: r.access_token, exp: Date.now() + r.expires_in * 1000 });
         resolve(r.access_token);
       },
-      error_callback: (e) => reject(new Error(e?.message || "Google sign-in was closed")),
+      error_callback: (e) => {
+        gTokens.delete(cacheKey);
+        reject(new Error(e?.message || "Google sign-in was closed"));
+      },
     });
     tc.requestAccessToken({ prompt: "" });
   });
@@ -64,17 +104,19 @@ export function loadDrivePicker() {
 }
 
 export async function pickDriveFile(clientId, apiKey) {
-  if (!apiKey?.trim()) throw new Error("Add your Google Picker API key in Cloud Sync settings first");
   await loadGis();
   await loadDrivePicker();
-  const token = await getDriveToken(clientId);
+  const resolvedClientId = googleDriveClientId(clientId);
+  const token = await getDriveToken(resolvedClientId, DRIVE_FILE_SCOPE);
   return new Promise((resolve, reject) => {
-    const picker = new window.google.picker.PickerBuilder()
+    const builder = new window.google.picker.PickerBuilder()
       .addView(new window.google.picker.DocsView().setMimeTypes("audio/*,video/*"))
       .setOAuthToken(token)
-      .setDeveloperKey(apiKey.trim())
-      .setOrigin(window.location.origin)
-      .setCallback((data) => {
+      .setOrigin(window.location.origin);
+    if (apiKey?.trim()) builder.setDeveloperKey(apiKey.trim());
+    const projectNumber = resolvedClientId.split("-")[0];
+    if (/^\d+$/.test(projectNumber)) builder.setAppId(projectNumber);
+    const picker = builder.setCallback((data) => {
         const action = window.google.picker.Action;
         if (data.action === action.PICKED) resolve(data.docs[0]);
         else if (data.action === action.CANCEL) resolve(null);
@@ -90,35 +132,104 @@ export async function driveDownloadFile(token, fileId) {
 }
 
 export function disconnectDrive() {
-  if (gTok) window.google?.accounts?.oauth2?.revoke(gTok.token);
-  gTok = null;
+  const tokens = [...gTokens.values()].map(({ token }) => token);
+  gTokens.clear();
+  tokens.forEach((token) => window.google?.accounts?.oauth2?.revoke(token));
 }
 
 async function gfetch(token, url, init = {}) {
-  const r = await fetch(url, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) } });
-  if (!r.ok) throw new Error(`Google Drive ${r.status}: ${(await r.text()).slice(0, 200)}`);
-  return r;
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) } });
+    if (r.status === 401) {
+      for (const [key, cached] of gTokens) if (cached.token === token) gTokens.delete(key);
+    }
+    if (r.ok) return r;
+    if ((r.status === 429 || (r.status >= 500 && r.status < 600)) && attempt < MAX_DRIVE_RETRIES) {
+      const delay = 250 * 2 ** attempt + Math.floor(Math.random() * 250);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      continue;
+    }
+    const error = new Error(`Google Drive ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    error.status = r.status;
+    throw error;
+  }
 }
 
 async function findDriveFile(token) {
-  const q = encodeURIComponent(`name='${BACKUP}' and trashed=false`);
-  const r = await gfetch(token, `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,modifiedTime)&orderBy=modifiedTime desc`);
+  const appData = GOOGLE_DRIVE_CONFIG.storageMode === "appData";
+  const name = GOOGLE_DRIVE_CONFIG.backupFileName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const query = [`name='${name}'`, "trashed=false"];
+  const params = new URLSearchParams({
+    q: appData ? `${query.join(" and ")} and 'appDataFolder' in parents` : query.join(" and "),
+    fields: "files(id,modifiedTime)",
+    orderBy: "modifiedTime desc",
+  });
+  if (appData) params.set("spaces", "appData");
+  const r = await gfetch(token, `https://www.googleapis.com/drive/v3/files?${params}`);
   return (await r.json()).files?.[0];
 }
 
+async function uploadDriveFile(token, fileId, json) {
+  const boundary = `sonexa${Date.now()}${Math.random().toString(36).slice(2)}`;
+  const appData = GOOGLE_DRIVE_CONFIG.storageMode === "appData";
+  const metadata = fileId
+    ? {}
+    : { name: GOOGLE_DRIVE_CONFIG.backupFileName, mimeType: "application/json", ...(appData ? { parents: ["appDataFolder"] } : {}) };
+  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${boundary}--`;
+  const url = fileId
+    ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=multipart`
+    : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+  const r = await gfetch(token, url, { method: fileId ? "PATCH" : "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body });
+  return fileId || (await r.json()).id;
+}
+
 export async function driveUpload(token, json) {
+  const cacheKey = googleDriveBackupIdKey();
+  let fileId = localStorage.getItem(cacheKey);
+  if (fileId) {
+    try {
+      await uploadDriveFile(token, fileId, json);
+      return fileId;
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      localStorage.removeItem(cacheKey);
+    }
+  }
   const existing = await findDriveFile(token);
-  const b = `sonexa${Date.now()}`;
-  const meta = existing ? {} : { name: BACKUP, mimeType: "application/json" };
-  const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${b}--`;
-  const url = existing ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart` : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
-  await gfetch(token, url, { method: existing ? "PATCH" : "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
+  if (existing) {
+    try {
+      await uploadDriveFile(token, existing.id, json);
+      localStorage.setItem(cacheKey, existing.id);
+      return existing.id;
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
+  }
+  fileId = await uploadDriveFile(token, "", json);
+  if (!fileId) throw new Error("Google Drive did not return the backup file ID");
+  localStorage.setItem(cacheKey, fileId);
+  return fileId;
 }
 
 export async function driveDownload(token) {
-  const f = await findDriveFile(token);
-  if (!f) throw new Error("No Sonexa backup found in Google Drive yet");
-  return (await gfetch(token, `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).text();
+  const cacheKey = googleDriveBackupIdKey();
+  let fileId = localStorage.getItem(cacheKey);
+  if (!fileId) {
+    const existing = await findDriveFile(token);
+    if (!existing) throw new Error("No Sonexa backup found in Google Drive yet");
+    fileId = existing.id;
+    localStorage.setItem(cacheKey, fileId);
+  }
+  try {
+    return await (await gfetch(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`)).text();
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    localStorage.removeItem(cacheKey);
+    const existing = await findDriveFile(token);
+    if (!existing) throw new Error("No Sonexa backup found in Google Drive yet");
+    localStorage.setItem(cacheKey, existing.id);
+    return (await gfetch(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(existing.id)}?alt=media`)).text();
+  }
 }
 
 /* ---------- Microsoft OneDrive (MSAL popup, app folder) ---------- */

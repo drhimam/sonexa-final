@@ -31,13 +31,13 @@ Configure the Cloudflare Pages project with:
 
 Without a backend URL, the static frontend can still be hosted, but features that call the API will not work.
 
-The canonical site origin is `https://sonexa.app`. For cloud storage sign-in, add this origin to the Google OAuth client's authorized JavaScript origins and register `https://sonexa.app/auth/redirect` as the Microsoft SPA redirect URI.
+The canonical site origin is `https://sonexa.app`. Google Drive backup works on this site with Sonexa's built-in OAuth client; users don't need to create credentials. Self-hosters can override the built-in client ID with `REACT_APP_GOOGLE_CLIENT_ID` or enter a custom client ID in **Settings → Cloud sync → Advanced: Use custom Google Cloud project**. A Picker API key is optional. For OneDrive, register `https://sonexa.app/auth/redirect` as the Microsoft SPA redirect URI.
 
 ## Import media into a session
 
 When creating a session, choose **Upload file**, **Google Drive**, **OneDrive**, **Media URL**, or **YouTube** as its source. Audio and video from local or cloud storage are copied into the browser's local database before transcription. Direct media URLs are fetched through the configured backend relay.
 
-To import from Google Drive, configure an OAuth web client and an API key in **Settings → Cloud sync**, enable the Google Drive API and Google Picker API in that Google Cloud project, and authorize the app origin. The Drive picker uses the `drive.file` scope and only reads the file you select. To import from OneDrive, add the delegated Microsoft Graph `Files.Read` permission to the app registration (along with `Files.ReadWrite.AppFolder` for backup/restore); reconnect to grant consent if OneDrive was already connected.
+On `https://sonexa.app`, both Google Drive backup and media import work without custom credentials. Google Drive backup creates a visible `sonexa-backup.json` file in the user's Drive and uses only the non-sensitive `drive.file` scope. Self-hosters using a custom Google Cloud project can enable the Google Drive and Google Picker APIs, configure OAuth, and optionally add an API key in the advanced Cloud sync settings. To import from OneDrive, add the delegated Microsoft Graph `Files.Read` permission to the app registration (along with `Files.ReadWrite.AppFolder` for backup/restore); reconnect to grant consent if OneDrive was already connected.
 
 ## Export and restore local data
 
