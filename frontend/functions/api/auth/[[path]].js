@@ -431,6 +431,57 @@ async function currentUser(request, env) {
   return json({ user: { id: user.id, email: user.email, name: user.display_name } });
 }
 
+async function readProviderVault(request, env) {
+  const user = await getUserBySession(request, env);
+  if (!user) return error("Sign in to continue.", 401, "not_signed_in");
+  const vault = await env.DB.prepare(
+    "SELECT version, salt, iv, ciphertext, updated_at FROM provider_vaults WHERE user_id = ?",
+  ).bind(user.id).first();
+  return json({
+    vault: vault ? {
+      version: vault.version,
+      salt: vault.salt,
+      iv: vault.iv,
+      ciphertext: vault.ciphertext,
+      updatedAt: vault.updated_at,
+    } : null,
+  });
+}
+
+async function writeProviderVault(request, env) {
+  const user = await getUserBySession(request, env);
+  if (!user) return error("Sign in to continue.", 401, "not_signed_in");
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 160000) return error("The encrypted provider settings are too large.", 413);
+  const body = await readBody(request);
+  const validBase64 = (value, length, maximum = length) =>
+    typeof value === "string" && value.length >= length && value.length <= maximum &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(value);
+  if (
+    body?.version !== 1 ||
+    !validBase64(body.salt, 24, 24) ||
+    !validBase64(body.iv, 16, 16) ||
+    !validBase64(body.ciphertext, 24, 131072)
+  ) {
+    return error("The encrypted provider settings are invalid.");
+  }
+  const now = Date.now();
+  await env.DB.prepare(
+    "INSERT INTO provider_vaults (user_id, version, salt, iv, ciphertext, created_at, updated_at) " +
+    "VALUES (?, 1, ?, ?, ?, ?, ?) " +
+    "ON CONFLICT(user_id) DO UPDATE SET version = excluded.version, salt = excluded.salt, " +
+    "iv = excluded.iv, ciphertext = excluded.ciphertext, updated_at = excluded.updated_at",
+  ).bind(user.id, body.salt, body.iv, body.ciphertext, now, now).run();
+  return json({ saved: true });
+}
+
+async function deleteProviderVault(request, env) {
+  const user = await getUserBySession(request, env);
+  if (!user) return error("Sign in to continue.", 401, "not_signed_in");
+  await env.DB.prepare("DELETE FROM provider_vaults WHERE user_id = ?").bind(user.id).run();
+  return json({ deleted: true });
+}
+
 async function signOut(request, env) {
   const user = await getUserBySession(request, env);
   if (user) {
@@ -446,6 +497,12 @@ export async function onRequest({ request, env }) {
   if (method !== "GET" && !sameOrigin(request)) return error("Cross-origin request rejected.", 403);
   const route = new URL(request.url).pathname.replace(/\/+$/, "");
   try {
+    if (route === "/api/auth/provider-vault") {
+      if (method === "GET") return await readProviderVault(request, env);
+      if (method === "PUT") return await writeProviderVault(request, env);
+      if (method === "DELETE") return await deleteProviderVault(request, env);
+      return error("Method not allowed.", 405);
+    }
     if (method === "GET" && route === "/api/auth/me") return await currentUser(request, env);
     if (method !== "POST") return error("Method not allowed.", 405);
     if (route === "/api/auth/signup") return await signup(request, env);

@@ -222,7 +222,7 @@ export function PrivacyPolicyPage() {
         <p>To operate sign-in and protect accounts, Sonexa stores a hash of each session token, short-lived verification and password-reset token hashes, hashed email identifiers for sign-in and email rate limits, and account/security events such as sign-up, email verification, successful sign-in, sign-out, and password-reset completion. These records do not include audio, transcripts, document text, or search queries. Sonexa does not record your IP address in its activity log.</p>
       </LegalSection>
       <LegalSection title="2. Recordings and workspace content">
-        <p>Recordings, imported media, transcripts, folders, chats, and documents are saved in browser storage on the device where you use Sonexa. Creating an account does not upload or synchronize that content to Sonexa's D1 database. Clearing browser data or changing devices can remove or make local content unavailable, so export backups you want to keep.</p>
+        <p>Recordings, imported media, transcripts, folders, chats, and documents are saved in browser storage on the device where you use Sonexa. Creating an account does not upload or synchronize that content to Sonexa's D1 database. Provider settings are a separate feature: their encrypted vault is synchronized to your account as described below. Clearing browser data or changing devices can remove local workspace content, so export backups you want to keep.</p>
         <p>If you choose a transcription, AI, YouTube, or media service, Sonexa sends the information needed for that action to the provider you selected. That provider's privacy terms apply to its processing. Review your provider and settings before sending sensitive material.</p>
       </LegalSection>
       <LegalSection title="3. Google API Services and Limited Use">
@@ -232,8 +232,8 @@ export function PrivacyPolicyPage() {
         <p><strong className="text-white">Google API Services User Data Policy disclosure:</strong> Sonexa's use and transfer to any other app of information received from Google APIs will adhere to Google API Services User Data Policy, including the Limited Use requirements.</p>
       </LegalSection>
       <LegalSection title="4. Provider keys and backups">
-        <p>Provider API keys you save are kept in this browser's settings. Cloud backups exclude saved provider API keys by default. If you turn on “Include saved provider API keys” in Cloud Integration Manager, those keys will be included in the backup sent directly to the cloud storage destination you selected. Sonexa does not receive that backup.</p>
-        <p>Local export files can include settings and saved provider API keys. Keep exported files private. Audio can be included in local or cloud backups only when you choose to include it.</p>
+        <p>Provider settings, including API keys, are encrypted in your browser with AES-256-GCM. The encryption key is derived with PBKDF2 from your account password and a 4–6 digit PIN. Sonexa stores only the encrypted vault in your account database and cannot decrypt it. The password-derived key is held in browser memory only and cleared when you sign out; the vault locks after 15 minutes of inactivity. If you forget the PIN or change/reset your account password, the vault cannot be recovered. You can delete it and create a new one, which permanently removes the saved settings.</p>
+        <p>Cloud backups exclude saved provider API keys by default. If you turn on “Include saved provider API keys” in Cloud Integration Manager, keys are included in the backup sent directly to the cloud storage destination you selected; Sonexa does not receive that backup. Local export files can include settings and decrypted provider API keys after you unlock the vault. Keep exported files private. Audio can be included in local or cloud backups only when you choose to include it.</p>
       </LegalSection>
       <LegalSection title="5. Account email and cookies">
         <p>Sonexa uses Zoho ZeptoMail to send account verification and password-reset emails to the address you provide. Those messages contain time-limited links. Email open and click tracking are disabled in the requests Sonexa sends to ZeptoMail.</p>
@@ -259,7 +259,7 @@ export function TermsOfServicePage() {
       </LegalSection>
       <LegalSection title="2. Your content and local data">
         <p>You retain your rights to content you record, import, or create. You are responsible for having permission to record, transcribe, upload, or share that content, and for complying with applicable consent, privacy, copyright, and other laws.</p>
-        <p>Workspace content is stored in your browser, not in Sonexa's account database. You are responsible for maintaining backups and protecting access to your device. Sonexa cannot restore content removed from your browser or files stored with a third-party provider.</p>
+        <p>Workspace content is stored in your browser, not in Sonexa's account database. Provider settings are an exception: an encrypted vault is stored with your account, but Sonexa cannot decrypt it. You are responsible for maintaining backups and protecting access to your device. Sonexa cannot restore content removed from your browser or files stored with a third-party provider.</p>
       </LegalSection>
       <LegalSection title="3. Third-party services">
         <p>You may connect services such as Google Drive, OneDrive, WebDAV, AI or transcription providers, and YouTube transcript services. Those services are governed by their own terms. You choose what information to send to them and are responsible for their charges, limits, availability, and data practices.</p>

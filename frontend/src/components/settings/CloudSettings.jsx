@@ -83,7 +83,8 @@ export function CloudSettings() {
         restoredSettings[provider] = { ...settings[provider], ...incoming };
         if (!Object.prototype.hasOwnProperty.call(incoming, "apiKey")) restoredSettings[provider].apiKey = settings[provider].apiKey;
       });
-      replace(restoredSettings);
+      const providerSettingsSkipped = replace(restoredSettings);
+      if (providerSettingsSkipped) toast.warning("Provider settings were not restored because the encrypted vault is locked. Unlock it first, then restore again.");
     }
     toast.success(`Restored ${r.sessions} sessions, ${r.documents} documents and ${r.audio} media files`);
   };

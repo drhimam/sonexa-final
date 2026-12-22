@@ -8,7 +8,7 @@ Live site: <https://sonexa.app/>
 
 - `frontend/` — React single-page application.
 - `frontend/functions/` — Cloudflare Pages account API.
-- `frontend/migrations/` — D1 schema migrations for account and security data.
+- `frontend/migrations/` — D1 schema migrations for account, security, and encrypted provider-vault data.
 - `backend/` — FastAPI API used for stateless relay and YouTube transcript requests.
 
 ## Run the frontend locally
@@ -59,7 +59,7 @@ corepack yarn build
 wrangler pages dev build
 ```
 
-Account records, password hashes, session-token hashes, and sign-in/security events are stored in D1. Activity tracking is limited to account/security events; media, transcripts, documents, and chats remain in browser storage and are not uploaded to Sonexa's account database.
+Account records, password hashes, session-token hashes, sign-in/security events, and encrypted provider-vault snapshots are stored in D1. Provider settings are encrypted in the browser using AES-256-GCM and a PBKDF2 key derived from the account password and a 4–6 digit PIN; plaintext keys and PINs are never sent to the Pages API. The browser keeps the password-derived key in memory only, clears it on sign-out, and locks the provider settings after 15 minutes of inactivity. There is no vault recovery: forgetting the PIN or changing/resetting the account password means the vault must be deleted and recreated. Media, transcripts, documents, and chats remain in browser storage and are not uploaded to Sonexa's account database.
 
 ### Public policies and Google OAuth branding
 
@@ -94,4 +94,4 @@ Deepgram is an additional transcription option; OpenAI Whisper, Groq Whisper, an
 6. Paste the API key. Keep the model as `nova-3`, leave language on **Auto-detect** or choose a default language, then select **Test connection**. This sends one second of silent audio and may count toward your Deepgram usage.
 7. Record or attach audio in a session, then select **Transcribe now**. Sonexa sends the audio to Deepgram and saves the transcript on this device.
 
-The key is stored in this browser's local settings. Don't enter it on shared devices; revoke it from the Deepgram Console if it is exposed. See Deepgram's [API key guide](https://developers.deepgram.com/docs/create-additional-api-keys) and [pre-recorded audio guide](https://developers.deepgram.com/docs/pre-recorded-audio).
+The key is stored in your encrypted provider settings vault and is decrypted only in this browser after you unlock it. Don't enter it on shared devices; revoke it from the Deepgram Console if it is exposed. See Deepgram's [API key guide](https://developers.deepgram.com/docs/create-additional-api-keys) and [pre-recorded audio guide](https://developers.deepgram.com/docs/pre-recorded-audio).

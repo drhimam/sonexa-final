@@ -38,7 +38,7 @@ function MobileSessionsDrawer() {
 }
 
 function UserBlock() {
-  const { settings } = useSettings();
+  const { settings, providerVault } = useSettings();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const p = settings.profile;
@@ -46,6 +46,7 @@ function UserBlock() {
   const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const logout = async () => {
     try {
+      if (providerVault.status === "unlocked") await providerVault.lock();
       await signOut();
       navigate("/");
     } catch (e) {

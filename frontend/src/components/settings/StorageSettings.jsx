@@ -65,8 +65,9 @@ export function StorageSettings() {
     setBusy(true);
     try {
       const r = await restoreBackup(await file.text());
-      if (r.settings) replace(r.settings);
+      const providerSettingsSkipped = r.settings ? replace(r.settings) : false;
       toast.success(`Restored ${r.folders} folders, ${r.sessions} sessions, ${r.documents} documents and ${r.audio} media files`);
+      if (providerSettingsSkipped) toast.warning("Provider settings were not restored because the encrypted vault is locked. Unlock it first, then restore again.");
     } catch (e) {
       toast.error(e.message);
     } finally {

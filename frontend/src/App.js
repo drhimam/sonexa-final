@@ -26,9 +26,9 @@ function LegacySettingsRedirect() {
 
 function App() {
   return (
-    <SettingsProvider>
-      <BrowserRouter>
-        <AuthProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <SettingsProvider>
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/privacy" element={<PrivacyPolicyPage />} />
@@ -53,9 +53,9 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <Toaster theme="dark" position="bottom-right" richColors />
-        </AuthProvider>
-      </BrowserRouter>
-    </SettingsProvider>
+        </SettingsProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 

@@ -9,6 +9,7 @@ import { useSettings } from "@/lib/settings";
 import { TRANSCRIPTION_PRESETS, CHAT_PRESETS, testProvider, isConfigured, isRelayConfigured } from "@/lib/providers";
 import { Panel, Field } from "./Panel";
 import { YoutubeSettings } from "./YoutubeSettings";
+import ProviderVaultGate from "./ProviderVaultGate";
 
 const LANGS = [["auto", "Auto-detect"], ["en", "English"], ["es", "Spanish"], ["fr", "French"], ["de", "German"], ["pt", "Portuguese"], ["it", "Italian"], ["nl", "Dutch"], ["hi", "Hindi"], ["bn", "Bengali"], ["ar", "Arabic"], ["ja", "Japanese"], ["zh", "Chinese"]];
 
@@ -65,7 +66,7 @@ function ProviderCard({ kind, title, description, presets }) {
         <Field label="Base URL" hint={preset?.id === "deepgram" ? "Deepgram's speech-to-text API endpoint" : "Any OpenAI-compatible endpoint, ending in /v1"}>
           <Input value={cfg.baseUrl} onChange={(e) => set({ baseUrl: e.target.value })} placeholder="https://api.example.com/v1" data-testid={`${kind}-baseurl-input`} />
         </Field>
-        <Field label="API key" hint={preset?.local ? "Usually not needed for local servers" : "Stored only in this browser"}>
+        <Field label="API key" hint={preset?.local ? "Usually not needed for local servers" : "Encrypted and synced to your account"}>
           <div className="relative">
             <Input type={show ? "text" : "password"} value={cfg.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder={preset?.id === "deepgram" ? "Deepgram API key" : "sk-…"} className="pr-10" data-testid={`${kind}-apikey-input`} />
             <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300" data-testid={`${kind}-apikey-toggle`}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
@@ -97,7 +98,7 @@ function ProviderCard({ kind, title, description, presets }) {
             <li>Record or attach audio in a session and select <strong>Transcribe now</strong>. Sonexa sends the audio to Deepgram and saves the returned transcript on this device.</li>
           </ol>
           <p className="mt-3 text-slate-400">
-            The key is stored in this browser, not in Sonexa's database. Avoid entering it on shared devices. See Deepgram's{" "}
+            The key is encrypted in your provider vault; only the browser uses its decrypted value. Avoid unlocking on shared devices. See Deepgram's{" "}
             <a href="https://developers.deepgram.com/docs/create-additional-api-keys" target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-2">API key guide</a>
             {" "}and{" "}
             <a href="https://developers.deepgram.com/docs/pre-recorded-audio" target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-2">audio transcription guide</a>.
@@ -131,8 +132,30 @@ function ProviderCard({ kind, title, description, presets }) {
 }
 
 export function ProvidersSettings() {
+  const { providerVault } = useSettings();
+  if (providerVault.status !== "unlocked") return <ProviderVaultGate />;
   return (
     <>
+      <Panel title="Encrypted provider settings" testId="provider-vault-unlocked">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
+          <div className="flex-1 text-xs text-slate-400">
+            <div className="text-sm text-slate-200">
+              {providerVault.saveStatus === "saving" ? "Saving encrypted settings…" : "Vault unlocked"}
+            </div>
+            {providerVault.saveError
+              ? <p className="mt-1 text-rose-300" role="alert">{providerVault.saveError}</p>
+              : <p className="mt-1">Changes are encrypted and synced to your account. The vault locks after 15 minutes of inactivity.</p>}
+          </div>
+          <Button
+            variant="secondary"
+            onClick={() => providerVault.lock().catch((error) => toast.error(error.message))}
+            data-testid="provider-vault-lock"
+          >
+            Lock now
+          </Button>
+        </div>
+      </Panel>
       <ProviderCard kind="transcription" title="Transcription provider" description="Speech-to-text with Deepgram, OpenAI Whisper, Groq Whisper, or a local Whisper server (e.g. Speaches / faster-whisper)." presets={TRANSCRIPTION_PRESETS} />
       <YoutubeSettings />
       <ProviderCard kind="chat" title="AI chat & document provider" description="Generates briefs, action items, posts and powers chat. Works with OpenAI, OpenRouter, Groq, Ollama or LM Studio." presets={CHAT_PRESETS} />

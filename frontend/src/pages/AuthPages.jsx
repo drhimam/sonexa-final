@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { ArrowLeft, AudioLines, LoaderCircle } from "lucide-react";
 import { FORGOT_PASSWORD, LOGIN, REGISTER, RESET_PASSWORD, VERIFY_EMAIL } from "@/constants/testIds";
 import { authRequest } from "@/lib/auth";
+import { useAuth } from "@/lib/AuthContext";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
 function AuthFrame({ eyebrow, title, description, children }) {
@@ -58,6 +59,7 @@ function SubmitButton({ busy, children, testId }) {
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { rememberPassword } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -70,7 +72,8 @@ export function SignInPage() {
     setError("");
     setMessage("");
     try {
-      await authRequest("signin", { email, password });
+      const result = await authRequest("signin", { email, password });
+      await rememberPassword(password, email, result.user.id);
       const destination = typeof location.state?.from === "string" && location.state.from.startsWith("/app")
         ? location.state.from
         : "/app";

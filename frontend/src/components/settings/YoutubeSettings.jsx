@@ -44,7 +44,7 @@ export function YoutubeSettings() {
         right={<span className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ${ytConfigured(cfg) ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"}`} data-testid="youtube-provider-status">{ytConfigured(cfg) ? "Connected" : "Not set"}</span>}
       >
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Supadata API key" hint="Stored only in this browser. Not included in backups.">
+          <Field label="Supadata API key" hint="Encrypted and synced to your account. Cloud backups exclude it by default.">
             <div className="relative">
               <Input type={show ? "text" : "password"} value={cfg.apiKey} onChange={(e) => set({ apiKey: e.target.value.trim() })} placeholder="sd_…" className="pr-10" data-testid="youtube-apikey-input" />
               <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300" data-testid="youtube-apikey-toggle">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
