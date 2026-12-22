@@ -120,7 +120,7 @@ function emailConfigured(env) {
   return Boolean(env.ZEPTOMAIL_API_KEY && env.ZEPTOMAIL_FROM_ADDRESS);
 }
 
-async function sendEmail(env, { to, name, subject, text, html }) {
+async function sendEmail(env, { to, name, subject, html }) {
   if (!emailConfigured(env)) throw new Error("Email delivery is not configured");
   const response = await fetch(env.ZEPTOMAIL_API_URL || "https://cpaas.zohocloud.ca/v1.1/email", {
     method: "POST",
@@ -133,10 +133,7 @@ async function sendEmail(env, { to, name, subject, text, html }) {
       from: { address: env.ZEPTOMAIL_FROM_ADDRESS, name: env.ZEPTOMAIL_FROM_NAME || "Sonexa" },
       to: [{ email_address: { address: to, name } }],
       subject,
-      textbody: text,
       htmlbody: html,
-      track_opens: false,
-      track_clicks: false,
     }),
   });
   if (!response.ok) {
@@ -155,7 +152,12 @@ async function sendEmail(env, { to, name, subject, text, html }) {
     } catch {
       providerError = "Unparseable provider response";
     }
-    console.error("ZeptoMail rejected account email", response.status, providerError);
+    console.error(
+      "ZeptoMail rejected account email",
+      response.status,
+      response.headers.get("content-type") || "unknown content type",
+      providerError,
+    );
     throw new Error(`Email provider rejected the message (${response.status})`);
   }
 }
@@ -237,9 +239,8 @@ async function sendActionEmail(env, user, purpose, token) {
   const greeting = escapeHtml(user.display_name);
   const action = verify ? "verify your email address" : "reset your password";
   const subject = verify ? "Verify your Sonexa account" : "Reset your Sonexa password";
-  const text = `Hello ${user.display_name},\n\nUse this link to ${action}:\n${link}\n\nThis link expires in ${verify ? "24 hours" : "1 hour"}. If you did not request this, you can ignore this email.`;
   const html = `<p>Hello ${greeting},</p><p><a href="${link}">Click here to ${action}</a>.</p><p>This link expires in ${verify ? "24 hours" : "1 hour"}. If you did not request this, you can ignore this email.</p>`;
-  await sendEmail(env, { to: user.email, name: user.display_name, subject, text, html });
+  await sendEmail(env, { to: user.email, name: user.display_name, subject, html });
 }
 
 async function issueActionEmail(env, user, purpose) {
