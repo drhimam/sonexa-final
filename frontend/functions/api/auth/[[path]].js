@@ -140,7 +140,8 @@ async function sendEmail(env, { to, name, subject, text, html }) {
   });
   if (!response.ok) {
     await response.text();
-    throw new Error("Email provider rejected the message");
+    console.error("ZeptoMail rejected account email", response.status);
+    throw new Error(`Email provider rejected the message (${response.status})`);
   }
 }
 
@@ -233,7 +234,11 @@ async function issueActionEmail(env, user, purpose) {
   try {
     await sendActionEmail(env, user, purpose, token);
     return true;
-  } catch {
+  } catch (cause) {
+    console.error(
+      "Account email delivery failed",
+      cause instanceof Error ? `${cause.name}: ${cause.message}` : "UnknownError",
+    );
     const emailHash = await sha256(`${purpose}:${user.email}`);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM email_tokens WHERE token_hash = ?").bind(await sha256(token)),
