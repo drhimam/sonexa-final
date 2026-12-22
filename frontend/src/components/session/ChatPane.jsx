@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Send, Loader2, Eraser, Bot } from "lucide-react";
+import { Send, Loader2, Eraser, Bot, MoreHorizontal, Copy, BookmarkPlus, Download, FileText } from "lucide-react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { db, uid, now } from "@/lib/db";
 import { chatComplete, isConfigured } from "@/lib/providers";
 import { useSettings } from "@/lib/settings";
-import { transcriptText } from "@/lib/format";
+import { downloadFile, markdownToText, slug, transcriptText } from "@/lib/format";
 
 const SUGGESTIONS = ["What were the key decisions?", "Who owns which next steps?", "Summarise this in 3 bullets", "What questions were left open?"];
 
@@ -26,6 +27,48 @@ export function ChatPane({ session }) {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length, pending]);
+
+  const copyMessage = async (message) => {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      toast.success("Response copied");
+    } catch (e) {
+      toast.error(`Could not copy response: ${e.message}`);
+    }
+  };
+
+  const saveMessage = async (message) => {
+    try {
+      const saved = await db.documents.where("sessionId").equals(session.id).filter((doc) => doc.chatMessageId === message.id).first();
+      if (saved) return toast.info("This response is already saved in Saved docs");
+      const timestamp = message.createdAt || now();
+      await db.documents.add({
+        id: uid(),
+        sessionId: session.id,
+        folderId: session.folderId,
+        templateId: "chat-response",
+        templateName: "Saved chat response",
+        title: `Chat response · ${session.title}`,
+        content: message.content,
+        chatMessageId: message.id,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+      toast.success("Response saved to Saved docs");
+    } catch (e) {
+      toast.error(`Could not save response: ${e.message}`);
+    }
+  };
+
+  const exportMessage = (message, format) => {
+    try {
+      const ext = format === "markdown" ? "md" : "txt";
+      const content = format === "markdown" ? message.content : markdownToText(message.content);
+      downloadFile(`${slug(`${session.title}-chat-${message.id}`)}.${ext}`, content, format === "markdown" ? "text/markdown" : "text/plain");
+    } catch (e) {
+      toast.error(`Could not download response: ${e.message}`);
+    }
+  };
 
   const send = async (text) => {
     const content = (text ?? input).trim();
@@ -68,8 +111,25 @@ export function ChatPane({ session }) {
         )}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : ""}`} data-testid={`chat-message-${m.role}`}>
-            <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${m.role === "user" ? "bg-indigo-600 text-white" : "doc-md border border-[#2E3548] bg-[#1A1E2B]"}`}>
-              {m.role === "user" ? m.content : <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>}
+            <div className="max-w-[85%] min-w-0">
+              <div className={`rounded-2xl px-4 py-2.5 text-sm ${m.role === "user" ? "bg-indigo-600 text-white" : "doc-md border border-[#2E3548] bg-[#1A1E2B]"}`}>
+                {m.role === "user" ? m.content : <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>}
+              </div>
+              {m.role === "assistant" && (
+                <div className="mt-1 flex justify-end">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className="rounded-md p-1.5 text-slate-400 hover:bg-[#24293A] hover:text-white" aria-label="Response actions" title="Response actions" data-testid={`chat-message-actions-${m.id}`}>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => copyMessage(m)} data-testid={`chat-copy-${m.id}`}><Copy />Copy response</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => saveMessage(m)} data-testid={`chat-save-${m.id}`}><BookmarkPlus />Save to Saved docs</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportMessage(m, "markdown")} data-testid={`chat-download-md-${m.id}`}><Download />Download Markdown (.md)</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => exportMessage(m, "text")} data-testid={`chat-download-txt-${m.id}`}><FileText />Download text (.txt)</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
             </div>
           </div>
         ))}

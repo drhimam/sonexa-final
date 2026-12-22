@@ -27,6 +27,24 @@ export function transcriptText(session, withTimestamps = true) {
     .join("\n");
 }
 
+export function markdownToText(markdown) {
+  return markdown
+    .replace(/```[^\n]*\n([\s\S]*?)```/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "- ")
+    .replace(/^\s*\|?[\s:|-]+\|?\s*$/gm, "")
+    .replace(/^\s*\|/gm, "")
+    .replace(/\|\s*$/gm, "")
+    .replace(/\s*\|\s*/g, "  ")
+    .replace(/[*_~]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 const srtTime = (t) => {
   const ms = Math.floor((t % 1) * 1000);
   const d = new Date(Math.floor(t) * 1000).toISOString().substr(11, 8);

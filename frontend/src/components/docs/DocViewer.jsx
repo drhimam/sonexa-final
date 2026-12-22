@@ -6,9 +6,7 @@ import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { db, now } from "@/lib/db";
-import { fmtDate, downloadFile, slug } from "@/lib/format";
-
-const plain = (md) => md.replace(/[#*_`>|]/g, "").replace(/\n{3,}/g, "\n\n");
+import { fmtDate, downloadFile, markdownToText, slug } from "@/lib/format";
 
 export function DocViewer({ doc, onDeleted }) {
   const [editing, setEditing] = useState(false);
@@ -37,7 +35,7 @@ export function DocViewer({ doc, onDeleted }) {
           <DropdownMenuTrigger className="rounded-md p-2 text-slate-300 hover:bg-[#24293A]" data-testid="doc-export-menu"><Download className="h-4 w-4" /></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => downloadFile(`${slug(doc.title)}.md`, doc.content, "text/markdown")} data-testid="doc-export-md">Markdown (.md)</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => downloadFile(`${slug(doc.title)}.txt`, plain(doc.content))} data-testid="doc-export-txt">Plain text (.txt)</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => downloadFile(`${slug(doc.title)}.txt`, markdownToText(doc.content))} data-testid="doc-export-txt">Plain text (.txt)</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <Button size="icon" variant="ghost" className="h-8 w-8" title="Delete" onClick={() => db.documents.delete(doc.id).then(() => { toast.success("Document deleted"); onDeleted?.(); })} data-testid="doc-delete-btn"><Trash2 className="h-4 w-4 text-slate-500" /></Button>
