@@ -35,7 +35,7 @@ function MobileSessionsDrawer() {
   );
 }
 
-function UserBlock() {
+function UserBlock({ onOpenSettings }) {
   const { settings, accountSync, providerVault } = useSettings();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -73,11 +73,11 @@ function UserBlock() {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild data-testid="sidebar-user-profile">
-            <NavLink to="/app/settings/profile"><UserRound />Profile</NavLink>
+          <DropdownMenuItem onSelect={() => onOpenSettings("profile")} data-testid="sidebar-user-profile">
+            <UserRound />Profile
           </DropdownMenuItem>
-          <DropdownMenuItem asChild data-testid="nav-settings">
-            <NavLink to="/app/settings"><Settings />Settings</NavLink>
+          <DropdownMenuItem onSelect={() => onOpenSettings("providers")} data-testid="nav-settings">
+            <Settings />Settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => logout()} className="text-rose-400 focus:text-rose-300" data-testid="logout-button">
@@ -146,7 +146,7 @@ function FolderSessions({ drawer }) {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ onOpenSettings }) {
   const { openNew } = useNewSession();
   const { openSearch } = useSearch();
   return (
@@ -191,7 +191,7 @@ export function Sidebar() {
 
       <div className="mt-6 flex min-h-0 flex-1 flex-col"><FolderSessions /></div>
 
-      <UserBlock />
+      <UserBlock onOpenSettings={onOpenSettings} />
     </aside>
   );
 }

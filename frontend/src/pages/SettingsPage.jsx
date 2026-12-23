@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Cpu, HardDrive, Cloud, User, CreditCard, SlidersHorizontal, Wand2 } from "lucide-react";
 import { PageHeader } from "@/components/common/Bits";
@@ -18,6 +19,31 @@ const TABS = [
   { id: "profile", label: "Profile", icon: User, C: ProfileSettings },
   { id: "billing", label: "Plan & billing", icon: CreditCard, C: BillingSettings },
 ];
+
+export function SettingsPopupContent({ initialTab = "providers" }) {
+  const [tab, setTab] = useState(initialTab);
+  const active = TABS.find((t) => t.id === tab) || TABS[0];
+  const C = active.C;
+
+  return (
+    <div className="grid gap-6 md:grid-cols-[200px_minmax(0,1fr)]" data-testid="settings-popup-content">
+      <nav className="flex gap-1 overflow-x-auto md:flex-col" aria-label="Settings sections" data-testid="settings-popup-nav">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            data-testid={`settings-popup-tab-${id}`}
+            aria-current={active.id === id ? "page" : undefined}
+            className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${active.id === id ? "bg-[#1A1E2B] text-white" : "text-slate-400 hover:bg-[#12151E] hover:text-slate-200"}`}
+          >
+            <Icon className="h-4 w-4" />{label}
+          </button>
+        ))}
+      </nav>
+      <div className="min-w-0 space-y-6" key={active.id}><C /></div>
+    </div>
+  );
+}
 
 export default function SettingsPage() {
   const { tab = "providers" } = useParams();
