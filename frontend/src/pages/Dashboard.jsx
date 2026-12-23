@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Mic, Cloud, FolderPlus, Search, ChevronsDownUp, ChevronsUpDown, FolderOpen } from "lucide-react";
+import { FolderPlus, Search, ChevronsDownUp, ChevronsUpDown, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -84,12 +84,6 @@ export default function Dashboard() {
     <div className="mx-auto max-w-6xl px-6 py-10 lg:px-10" data-testid="dashboard-page">
       <div className="fade-up">
         <PageHeader eyebrow="Workspace" title="Your sessions, filed." subtitle="Record, upload or link audio. Transcripts and documents are stored privately on this device and organised by folder.">
-          <Button data-testid="start-recording-free-btn" onClick={() => openNew({ source: "mic" })} className="h-11 rounded-full bg-indigo-600 px-5 hover:bg-indigo-500">
-            <Mic className="mr-2 h-4 w-4" /> Start Recording for Free
-          </Button>
-          <Button data-testid="connect-cloud-provider-btn" variant="secondary" onClick={() => navigate("/app/settings/cloud")} className="h-11 rounded-full border border-[#2E3548] px-5">
-            <Cloud className="mr-2 h-4 w-4" /> Connect Cloud Storage Provider
-          </Button>
         </PageHeader>
       </div>
 
