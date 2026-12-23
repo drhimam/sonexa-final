@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Copy, Download, Pencil, Check, Trash2, Maximize2, Minimize2, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { db, now } from "@/lib/db";
 import { fmtDate, downloadFile, markdownToText, slug } from "@/lib/format";
+import { buildDocumentPrintHtml } from "@/lib/print";
 
 export function DocViewer({ doc, onDeleted }) {
   const [editing, setEditing] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [draft, setDraft] = useState(doc.content);
+  const contentRef = useRef(null);
 
   const save = async () => {
     await db.documents.update(doc.id, { content: draft, updatedAt: now() });
@@ -34,10 +36,40 @@ export function DocViewer({ doc, onDeleted }) {
   };
 
   const downloadPdf = () => {
-    const previousTitle = document.title;
-    document.title = slug(doc.title || doc.templateName);
-    window.addEventListener("afterprint", () => { document.title = previousTitle; }, { once: true });
-    window.print();
+    if (!contentRef.current) {
+      toast.error("Document content is not available for printing.");
+      return;
+    }
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      toast.error("Allow pop-ups to open the printable document.");
+      return;
+    }
+    printWindow.opener = null;
+    const content = contentRef.current.cloneNode(true);
+    content.querySelector(".doc-print-title")?.remove();
+    let printStarted = false;
+    const print = () => {
+      if (printWindow.closed) return;
+      printWindow.focus();
+      printWindow.print();
+    };
+    const printWhenReady = () => {
+      if (printStarted) return;
+      printStarted = true;
+      print();
+    };
+    printWindow.addEventListener("load", printWhenReady, { once: true });
+    try {
+      printWindow.document.open();
+      printWindow.document.write(buildDocumentPrintHtml(doc.title || doc.templateName, content.innerHTML));
+      printWindow.document.close();
+      printWindow.document.getElementById("print-document").addEventListener("click", print);
+      window.setTimeout(printWhenReady, 250);
+    } catch (error) {
+      printWindow.close();
+      toast.error(`Could not open the printable document: ${error.message}`);
+    }
   };
 
   const viewer = (
@@ -71,7 +103,7 @@ export function DocViewer({ doc, onDeleted }) {
         {editing ? (
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} className="h-[520px] w-full resize-none bg-transparent p-5 font-mono text-xs leading-relaxed text-slate-200 outline-none" data-testid="doc-edit-textarea" />
         ) : (
-          <div className={`doc-md overflow-y-auto p-5 scroll-thin ${focusMode ? "min-h-[calc(100vh-140px)]" : "max-h-[560px]"}`} data-testid="doc-viewer-content">
+          <div ref={contentRef} className={`doc-md overflow-y-auto p-5 scroll-thin ${focusMode ? "min-h-[calc(100vh-140px)]" : "max-h-[560px]"}`} data-testid="doc-viewer-content">
             <h1 className="doc-print-title">{doc.title || doc.templateName}</h1>
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{doc.content}</ReactMarkdown>
           </div>
