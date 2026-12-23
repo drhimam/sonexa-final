@@ -4,6 +4,26 @@ import { authRequest, currentAccount } from "./auth";
 import { deriveAccountPasswordRoot } from "./providerVault";
 
 const AuthContext = createContext(null);
+const AUTH_CHANNEL_NAME = "sonexa-auth-session";
+const AUTH_STORAGE_KEY = "sonexa.auth.session-change";
+
+function publishSessionChange() {
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+      channel.postMessage("changed");
+      channel.close();
+      return;
+    } catch (error) {
+      console.error("Could not broadcast the account change:", error);
+    }
+  }
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEY, `${Date.now()}-${crypto.randomUUID()}`);
+  } catch (error) {
+    console.error("Could not notify other tabs about the account change:", error);
+  }
+}
 
 export function AuthProvider({ children }) {
   const { pathname } = useLocation();
@@ -58,6 +78,7 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     await authRequest("signout");
+    publishSessionChange();
     clearPasswordRoot();
     setUser(null);
     setError("");
@@ -75,6 +96,29 @@ export function AuthProvider({ children }) {
     if (pathname === "/app" || pathname.startsWith("/app/")) refresh();
   }, [pathname, refresh]);
 
+  useEffect(() => {
+    if (pathname !== "/app" && !pathname.startsWith("/app/")) return undefined;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const onStorage = (event) => {
+      if (event.key === AUTH_STORAGE_KEY) refresh();
+    };
+    let channel;
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+      channel.addEventListener("message", refresh);
+    }
+    window.addEventListener("focus", refreshWhenVisible);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      channel?.removeEventListener("message", refresh);
+      channel?.close();
+      window.removeEventListener("focus", refreshWhenVisible);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [pathname, refresh]);
+
   return (
     <AuthContext.Provider value={{
       status,
@@ -84,6 +128,7 @@ export function AuthProvider({ children }) {
       signOut,
       passwordRoot,
       rememberPassword,
+      sessionChanged: publishSessionChange,
       verifyAccountPassword,
       clearPasswordRoot,
     }}>

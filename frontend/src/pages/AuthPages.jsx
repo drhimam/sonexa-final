@@ -58,7 +58,7 @@ function SubmitButton({ busy, children, testId }) {
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { rememberPassword } = useAuth();
+  const { rememberPassword, sessionChanged } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -73,6 +73,7 @@ export function SignInPage() {
     try {
       const result = await authRequest("signin", { email, password });
       await rememberPassword(password, email, result.user.id);
+      sessionChanged();
       const destination = typeof location.state?.from === "string" && location.state.from.startsWith("/app")
         ? location.state.from
         : "/app";

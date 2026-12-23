@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/common/Bits";
 import { PromptDialog } from "@/components/common/PromptDialog";
 import { FolderSection } from "@/components/dashboard/FolderSection";
 import { useNewSession } from "@/components/session/NewSessionContext";
+import { useAccountDatabase } from "@/lib/AccountDatabaseContext";
 
 const SORTS = {
   newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
@@ -33,6 +34,7 @@ function Stat({ label, value, testId }) {
 export default function Dashboard() {
   const navigate = useNavigate();
   const { openNew } = useNewSession();
+  const accountDatabase = useAccountDatabase();
   const folders = useLiveQuery(() => db.folders.orderBy("name").toArray(), [], []);
   const sessions = useLiveQuery(() => db.sessions.toArray(), [], []);
   const docCounts = useLiveQuery(async () => {
@@ -88,6 +90,12 @@ export default function Dashboard() {
       <div className="fade-up">
         <PageHeader eyebrow="Workspace" title="Your sessions, filed." subtitle="Record, upload or link audio. Transcripts and documents are stored privately on this device and organised by folder." />
       </div>
+
+      {accountDatabase.legacyDataFound && (
+        <div className="mt-5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-100" role="status" data-testid="legacy-shared-data-notice">
+          For privacy, workspace data from an older shared browser database is not shown in this account. It remains on this device, but Sonexa cannot safely determine which account owns those older records.
+        </div>
+      )}
 
       <div className="fade-up mt-8 grid grid-cols-2 gap-3 md:grid-cols-4" style={{ animationDelay: "80ms" }}>
         <Stat label="Folders" value={folders.length} testId="stat-folders" />
