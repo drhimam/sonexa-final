@@ -4,7 +4,7 @@ Sonexa is a local-first transcription workspace. It records or imports audio, or
 
 Live site: <https://sonexa.app/>
 
-The workspace quick-access bar opens cloud, local-storage, and AI/transcription setup in dialogs. Its Google Drive shortcut opens setup until connected, then starts a backup. The desktop install control opens the browser's native install prompt when available and otherwise displays installation instructions. A PWA manifest and service worker support standalone installation and offline app-shell loading.
+The workspace quick-access bar opens cloud, local-storage, and AI/transcription setup in dialogs. Its Google Drive shortcut opens setup until connected, then offers quick backup and restore actions. The desktop install control opens the browser's native install prompt when available and otherwise displays installation instructions. A PWA manifest and service worker support standalone installation and offline app-shell loading.
 
 Saved session documents open in the **Saved docs** tab, where they can be read in focus mode, shared, or downloaded as Markdown, text, or PDF. PDF export opens a separate, paginated HTML view before the browser's print dialog.
 

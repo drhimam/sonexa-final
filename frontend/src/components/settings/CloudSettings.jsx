@@ -6,10 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useSettings } from "@/lib/settings";
-import { buildBackup, restoreBackup } from "@/lib/backup";
+import { buildBackup } from "@/lib/backup";
 import { fmtDate } from "@/lib/format";
 import * as cloud from "@/lib/cloud";
-import { backupGoogleDrive } from "@/lib/cloudBackup";
+import { backupGoogleDrive, restoreCloudBackup, restoreGoogleDrive } from "@/lib/cloudBackup";
 import { Panel, Field, Row } from "./Panel";
 
 const Logo = ({ c, children }) => <div className={`flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-extrabold ${c}`}>{children}</div>;
@@ -75,20 +75,11 @@ export function CloudSettings() {
     update(`cloud.${key}`, { lastSync: new Date().toISOString() });
     toast.success(msg);
   };
-  const restored = async (text) => {
-    const r = await restoreBackup(text);
-    if (r.settings) {
-      const restoredSettings = { ...settings, ...r.settings };
-      ["transcription", "youtube", "chat"].forEach((provider) => {
-        const incoming = r.settings[provider] || {};
-        restoredSettings[provider] = { ...settings[provider], ...incoming };
-        if (!Object.prototype.hasOwnProperty.call(incoming, "apiKey")) restoredSettings[provider].apiKey = settings[provider].apiKey;
-      });
-      const providerSettingsSkipped = replace(restoredSettings);
-      if (providerSettingsSkipped) toast.warning("Provider settings were not restored because the encrypted vault is locked. Unlock it first, then restore again.");
-    }
-    toast.success(`Restored ${r.sessions} sessions, ${r.documents} documents and ${r.audio} media files`);
+  const reportRestore = (result) => {
+    if (result.providerSettingsSkipped) toast.warning("Provider settings were not restored because the encrypted vault is locked. Unlock it first, then restore again.");
+    toast.success(`Restored ${result.sessions} sessions, ${result.documents} documents and ${result.audio} media files`);
   };
+  const restored = async (text) => reportRestore(await restoreCloudBackup(text, settings, replace));
 
   useEffect(() => {
     cloud.prepareMsal(c.onedrive.clientId);
@@ -106,7 +97,7 @@ export function CloudSettings() {
       update("cloud.gdrive", { lastSync });
       toast.success("Backed up to Google Drive");
     },
-    restore: async () => restored(await cloud.driveDownload(await cloud.getDriveToken(c.gdrive.clientId, cloud.googleDriveBackupScope()))),
+    restore: async () => reportRestore(await restoreGoogleDrive(settings, replace)),
   };
 
   const od = {
