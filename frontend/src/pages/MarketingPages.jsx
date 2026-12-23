@@ -60,6 +60,8 @@ const steps = [
   ["Search, export, and sync", "Search across folders, transcripts, and documents. In Settings → Local storage export a complete backup; cloud sync is optional and can exclude audio and saved provider keys."],
 ];
 
+const waveform = [22, 38, 56, 34, 76, 48, 28, 64, 88, 42, 30, 58, 76, 36, 52, 92, 44, 26, 68, 48, 80, 34, 56, 72, 40, 88, 32, 62, 46, 76, 28, 54, 84, 38, 66, 44];
+
 function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-[#1f2433] bg-[#0B0D12]/90 backdrop-blur">
@@ -92,7 +94,7 @@ export function LandingPage() {
                 <Sparkles className="h-3.5 w-3.5" /> Free for everyone · local-first workspace
               </div>
               <h1 className="mt-6 max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight text-white min-[375px]:text-4xl sm:text-5xl lg:text-6xl">
-                Turn conversations into work you can use.
+                Sonexa turns conversations into work you can use.
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
                 Record or bring audio from anywhere. Create searchable transcripts, useful notes, and saved documents in one private workspace.
@@ -113,6 +115,20 @@ export function LandingPage() {
                 </div>
                 <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-emerald-300">Ready</span>
               </div>
+              <div className="mt-4 rounded-xl border border-[#1f2433] bg-[#0B0D12] p-3">
+                <div className="flex items-center justify-between font-mono text-[10px] text-slate-500">
+                  <span className="flex items-center gap-1.5"><AudioLines className="h-3.5 w-3.5 text-indigo-300" /> AUDIO REVIEW</span>
+                  <span>02:14 / 24:18</span>
+                </div>
+                <div className="mt-3 flex h-10 items-center gap-1" aria-hidden="true">
+                  {waveform.map((height, index) => (
+                    <span key={index} className={`min-w-0 flex-1 rounded-full ${index < 12 ? "bg-indigo-400" : "bg-[#343B53]"}`} style={{ height: `${height}%` }} />
+                  ))}
+                </div>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#24293A]">
+                  <div className="h-full w-[34%] rounded-full bg-indigo-400" />
+                </div>
+              </div>
               <div className="space-y-4 py-5">
                 <div className="flex gap-3"><span className="font-mono text-[10px] text-indigo-300">02:14</span><p className="text-xs leading-relaxed text-slate-300"><b className="text-white">Maya:</b> Let’s agree on the launch milestones and owners before we wrap up.</p></div>
                 <div className="flex gap-3"><span className="font-mono text-[10px] text-indigo-300">02:27</span><p className="text-xs leading-relaxed text-slate-400"><b className="text-slate-200">You:</b> I’ll draft the timeline today and share the first version with the team.</p></div>
@@ -121,6 +137,13 @@ export function LandingPage() {
                 <div className="rounded-lg bg-[#0B0D12] p-3"><FileAudio2 className="h-4 w-4 text-indigo-300" /><p className="mt-2 text-[10px] text-slate-400">Audio sources</p></div>
                 <div className="rounded-lg bg-[#0B0D12] p-3"><FileText className="h-4 w-4 text-emerald-300" /><p className="mt-2 text-[10px] text-slate-400">Transcript & notes</p></div>
                 <div className="rounded-lg bg-[#0B0D12] p-3"><Search className="h-4 w-4 text-amber-300" /><p className="mt-2 text-[10px] text-slate-400">Searchable work</p></div>
+              </div>
+              <div className="mt-4 flex items-start gap-2 border-t border-[#1f2433] pt-4">
+                <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
+                <p className="text-[11px] leading-relaxed text-slate-400">
+                  Google Drive is optional. Sonexa uses the limited <code className="text-slate-300">drive.file</code> access only for its backup and media you select.
+                  {" "}<Link to="/privacy" className="text-indigo-300 underline underline-offset-2">How your data is used</Link>
+                </p>
               </div>
             </div>
           </div>
@@ -225,15 +248,16 @@ export function PrivacyPolicyPage() {
         <p>If you choose a transcription, AI, YouTube, or media service, Sonexa sends the information needed for that action to the provider you selected. That provider's privacy terms apply to its processing. Review your provider and settings before sending sensitive material.</p>
       </LegalSection>
       <LegalSection title="3. Google API Services and Limited Use">
-        <p>When you connect Google Drive, Sonexa requests the non-sensitive <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 text-indigo-200">drive.file</code> scope. This lets Sonexa create and access the Drive files that you use with the app; it does not grant broad access to all of your Drive files. Google Drive backup files are stored in your Google account, under Google's terms and privacy practices.</p>
-        <p>Sonexa uses Google Identity Services in your browser. Google access tokens are held in memory only, are not written to local storage or Sonexa's servers, and are cleared when you disconnect or Google rejects a request. You can revoke access in your Google Account at any time.</p>
-        <p>Google Drive data is used only for the backup or file import you request in Sonexa. It is not sold, used for advertising, or made available for human review as part of normal operation.</p>
-        <p><strong className="text-white">Google API Services User Data Policy disclosure:</strong> Sonexa's use and transfer to any other app of information received from Google APIs will adhere to Google API Services User Data Policy, including the Limited Use requirements.</p>
+        <p>Connecting Google Drive is optional. Sonexa requests the limited <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 text-indigo-200">https://www.googleapis.com/auth/drive.file</code> OAuth scope. It is used to create and update Sonexa's <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 text-indigo-200">sonexa-backup.json</code> backup and to read audio or video files that you explicitly select in Google's file picker. Sonexa does not request broad access to your entire Drive.</p>
+        <p>Google authorization and Drive API requests run directly from your browser to Google. OAuth access tokens are held in temporary browser memory, not sent to or stored by Sonexa's backend, and are cleared when they expire, you close the tab, or you disconnect Drive. Disconnecting calls Google's token-revocation endpoint; you can also revoke access from your <a className="text-indigo-300 underline underline-offset-2" href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">Google Account permissions</a>.</p>
+        <p>To update the same backup on later visits, Sonexa stores that backup file's Drive ID in this browser's local storage. Backup contents and selected media remain in your Google account or browser, respectively; Sonexa's backend does not receive Google tokens, Drive files, or backup snapshots.</p>
+        <p>Google user data is used only for the Drive action you request. Sonexa does not sell it, share it with data brokers, use it for advertising or creditworthiness, make it available for human review as part of normal operation, or use it to train generalized AI or machine-learning models.</p>
+        <p><strong className="text-white">Google API Services User Data Policy disclosure:</strong> Sonexa's use and transfer to any other app of information received from Google APIs will adhere to the <a className="text-indigo-300 underline underline-offset-2" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
       </LegalSection>
       <LegalSection title="4. Provider keys and backups">
         <p>New provider settings, including API keys, are encrypted in your browser with AES-256-GCM. The encryption key is derived with PBKDF2 from your account password and a 4–6 digit PIN. Sonexa stores only the encrypted vault in your account database and cannot decrypt it. The password-derived key is held in browser memory only and cleared when you sign out; the vault locks after 15 minutes of inactivity. If you forget the PIN or change/reset your account password, the vault cannot be recovered. You can delete it and create a new one, which permanently removes the saved settings.</p>
         <p>When you first use the encrypted vault, older provider settings already saved by a previous version of Sonexa may remain in this browser until you choose to import them into your account vault or discard them. They are never imported automatically. Newly entered settings are not written to local storage.</p>
-        <p>Cloud backups exclude saved provider API keys by default. If you turn on “Include saved provider API keys” in Cloud Integration Manager, keys are included in the backup sent directly to the cloud storage destination you selected; Sonexa does not receive that backup. Local export files can include settings and decrypted provider API keys after you unlock the vault. Keep exported files private. Audio can be included in local or cloud backups only when you choose to include it.</p>
+        <p>Cloud backups contain workspace data such as folders, sessions, transcripts, documents, chats, templates, and preferences, and are sent directly from your browser to the storage provider you choose. Audio recordings and saved provider API keys are excluded by default. You can opt in to include either in Settings → Cloud sync. Local export files may also contain audio and, when available, decrypted provider settings; protect any backup file you create.</p>
       </LegalSection>
       <LegalSection title="5. Account email and cookies">
         <p>Sonexa uses Zoho ZeptoMail to send account verification and password-reset emails to the address you provide. Those messages contain time-limited links. Email open and click tracking are disabled in the requests Sonexa sends to ZeptoMail.</p>
@@ -241,7 +265,7 @@ export function PrivacyPolicyPage() {
       </LegalSection>
       <LegalSection title="6. Retention, choices, and contact">
         <p>Account and security records are retained while needed to operate and protect your account. You can request account-data access or deletion by contacting <a className="text-indigo-300 underline underline-offset-2" href="mailto:support@sonexa.app">support@sonexa.app</a>. Account deletion removes the account and its linked session and verification records; security records may be retained where required to protect the service or comply with law.</p>
-        <p>You can disconnect cloud providers, revoke Google access, clear local browser data, and export your local content. Sonexa does not sell personal information.</p>
+        <p>You can switch off Google Drive in Settings → Cloud sync to revoke its active browser token, remove Sonexa's access from your Google Account permissions, or delete <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 text-indigo-200">sonexa-backup.json</code> directly in Drive. Disconnecting does not delete a backup already stored there. You can also disconnect other cloud providers, clear local browser data, and export your local content. Sonexa does not sell personal information.</p>
       </LegalSection>
       <LegalSection title="7. Changes to this policy">
         <p>Material changes will be reflected on this page with an updated date. Questions about this policy or your account information can be sent to <a className="text-indigo-300 underline underline-offset-2" href="mailto:support@sonexa.app">support@sonexa.app</a>.</p>
@@ -254,28 +278,31 @@ export function TermsOfServicePage() {
   return (
     <LegalLayout title="Terms of Service" description="These terms govern your use of the Sonexa website and local-first transcription workspace at https://sonexa.app.">
       <LegalSection title="1. Using Sonexa">
-        <p>Sonexa is a free service for recording or importing media, creating transcripts and documents, and organizing your work. You must create an account and verify your email address to enter the workspace. Keep your sign-in credentials private and provide accurate account information.</p>
+        <p>Sonexa (<a className="text-indigo-300 underline underline-offset-2" href="https://sonexa.app">https://sonexa.app</a>) is a local-first workspace for recording or importing audio and video, organizing sessions, creating transcripts, and generating documents. An account and verified email are currently required to enter the workspace. Keep your sign-in credentials private and provide accurate account information.</p>
         <p>All current Sonexa features are available without a subscription or paid tier. Optional donations are not required to use Sonexa and do not purchase additional features.</p>
       </LegalSection>
       <LegalSection title="2. Your content and local data">
         <p>You retain your rights to content you record, import, or create. You are responsible for having permission to record, transcribe, upload, or share that content, and for complying with applicable consent, privacy, copyright, and other laws.</p>
-        <p>Workspace content is stored in your browser, not in Sonexa's account database. Provider settings are an exception: an encrypted vault is stored with your account, but Sonexa cannot decrypt it. You are responsible for maintaining backups and protecting access to your device. Sonexa cannot restore content removed from your browser or files stored with a third-party provider.</p>
+        <p>Workspace recordings, media, transcripts, documents, chats, and templates are stored in your browser, not in Sonexa's account database. Account and security records are stored by Sonexa, and provider settings are separately synchronized in an encrypted vault that Sonexa cannot decrypt. Browser data can be cleared or lost; you are responsible for maintaining backups and protecting your device. Sonexa cannot restore content removed from your browser or third-party storage.</p>
       </LegalSection>
-      <LegalSection title="3. Third-party services">
-        <p>You may connect services such as Google Drive, OneDrive, WebDAV, AI or transcription providers, and YouTube transcript services. Those services are governed by their own terms. You choose what information to send to them and are responsible for their charges, limits, availability, and data practices.</p>
-        <p>Google Drive features use the <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 text-indigo-200">drive.file</code> permission. Google API data is handled in accordance with the Google API Services User Data Policy, including its Limited Use requirements. Details are in the <Link to="/privacy" className="text-indigo-300 underline underline-offset-2">Privacy Policy</Link>.</p>
+      <LegalSection title="3. Optional Google Drive integration">
+        <p>Google Drive connects directly from your browser using the limited <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 text-indigo-200">https://www.googleapis.com/auth/drive.file</code> scope. Sonexa uses it to create or update its <code className="rounded bg-[#1A1E2B] px-1.5 py-0.5 text-indigo-200">sonexa-backup.json</code> file and to read audio or video files you select in the Drive picker; it does not request broad access to your Drive. Backups use your Google storage quota and remain subject to Google's terms.</p>
+        <p>Audio recordings and provider API keys are excluded from cloud backups by default. You can opt in to include them in Settings → Cloud sync. Disconnecting Google Drive revokes the active browser token but does not delete files already in Drive. Sonexa's use and transfer of Google API data follows the <a className="text-indigo-300 underline underline-offset-2" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including its Limited Use requirements. More information is in the <Link to="/privacy" className="text-indigo-300 underline underline-offset-2">Privacy Policy</Link>.</p>
       </LegalSection>
-      <LegalSection title="4. Acceptable use and account security">
+      <LegalSection title="4. Other third-party services">
+        <p>You may choose to send media or text to services such as Microsoft OneDrive, WebDAV, Deepgram, OpenAI, Groq, a local transcription server, or a YouTube transcript service. Some requests, such as fetching a public media URL, may pass through Sonexa's stateless relay, which forwards requests and responses without storing their content. Each provider has its own terms and privacy practices. You are responsible for what you send and for provider charges, limits, and availability.</p>
+      </LegalSection>
+      <LegalSection title="5. Acceptable use and account security">
         <p>Do not use Sonexa unlawfully, interfere with its operation, attempt to access another person's account, or use the service to infringe others' rights. We may suspend access when reasonably necessary to protect the service, users, or legal compliance.</p>
       </LegalSection>
-      <LegalSection title="5. Availability and changes">
+      <LegalSection title="6. Availability and changes">
         <p>Sonexa is provided without a fee and without a service-level guarantee. Features may change, be interrupted, or be discontinued. We will make reasonable efforts to communicate material changes through the service or updated terms.</p>
       </LegalSection>
-      <LegalSection title="6. Disclaimers and limitation of liability">
+      <LegalSection title="7. Disclaimers and limitation of liability">
         <p>To the maximum extent permitted by law, Sonexa is provided “as is” and “as available,” without warranties of any kind. Transcripts and AI-generated documents can be incomplete or inaccurate; review them before relying on or sharing them.</p>
-        <p>To the maximum extent permitted by law, Sonexa is not liable for indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, or business. Nothing in these terms limits rights or remedies that cannot legally be excluded.</p>
+        <p>To the fullest extent permitted by applicable law, including Ontario law where applicable, Sonexa and its operator are not liable for indirect, incidental, special, consequential, or punitive damages, or for loss of locally stored or third-party-hosted data. Nothing in these terms limits rights or remedies that cannot legally be excluded.</p>
       </LegalSection>
-      <LegalSection title="7. Contact and updates">
+      <LegalSection title="8. Contact and updates">
         <p>Questions about these terms or your account can be sent to <a className="text-indigo-300 underline underline-offset-2" href="mailto:support@sonexa.app">support@sonexa.app</a>. These terms apply to Sonexa at https://sonexa.app and may be updated from time to time; the date above identifies the current version.</p>
       </LegalSection>
     </LegalLayout>

@@ -10,12 +10,12 @@
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Sonexa" />
-        <meta name="description" content="Record or import audio, create searchable transcripts and notes, and keep your work organized in a free, local-first workspace." />
+        <meta name="description" content="Sonexa is a local-first audio transcription workspace. Record or import media, create transcripts and documents, and optionally use Google Drive for backups and files you select." />
         <link rel="canonical" href="https://sonexa.app/" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://sonexa.app/" />
         <meta property="og:title" content="Sonexa - Local-first transcription workspace" />
-        <meta property="og:description" content="Record or import audio, create searchable transcripts and notes, and keep your work organized in a free workspace." />
+        <meta property="og:description" content="Sonexa is a local-first audio transcription workspace. Record or import media, create transcripts and documents, and optionally use Google Drive for backups and files you select." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap" rel="stylesheet" />
@@ -35,8 +35,27 @@
         <title>Sonexa - Local-first transcription workspace</title>
     </head>
     <body>
-        <noscript>You need to enable JavaScript to run this app.</noscript>
-        <div id="root"></div>
+        <noscript>JavaScript is required to use the Sonexa workspace. You can still read our <a href="https://sonexa.app/privacy">Privacy Policy</a> and <a href="https://sonexa.app/terms">Terms of Service</a>.</noscript>
+        <div id="root">
+            <main aria-label="Sonexa local-first transcription workspace" style="min-height:100vh;padding:48px 24px;color:#e2e8f0;background:#0b0d12;font-family:system-ui,sans-serif">
+                <div style="max-width:760px;margin:0 auto">
+                    <header><a href="https://sonexa.app/" style="color:#fff;font-weight:700;text-decoration:none">Sonexa</a></header>
+                    <section style="margin-top:48px">
+                        <p style="color:#a5b4fc">Free, local-first transcription workspace</p>
+                        <h1 style="font-size:clamp(2rem,6vw,3.5rem);line-height:1.1">Sonexa turns conversations into work you can use.</h1>
+                        <p>Record or import audio and video, organize sessions, create searchable transcripts, and generate useful documents. An account and verified email are currently required to enter the workspace.</p>
+                    </section>
+                    <section aria-labelledby="drive-purpose" style="margin-top:32px;padding:20px;border:1px solid #2e3548;border-radius:16px;background:#12151e">
+                        <h2 id="drive-purpose">Google Drive is optional</h2>
+                        <p>Connect Google Drive only when you choose to save or restore Sonexa's <code>sonexa-backup.json</code> or import audio and video files you select with the Drive picker. Sonexa uses the limited <code>https://www.googleapis.com/auth/drive.file</code> permission; it does not request broad access to your Drive.</p>
+                    </section>
+                    <footer style="display:flex;gap:20px;margin-top:32px">
+                        <a href="https://sonexa.app/privacy" style="color:#a5b4fc">Privacy Policy</a>
+                        <a href="https://sonexa.app/terms" style="color:#a5b4fc">Terms of Service</a>
+                    </footer>
+                </div>
+            </main>
+        </div>
         <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
