@@ -161,7 +161,7 @@ export function QuickAccessBar() {
       <>
         <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-border bg-background/95 px-3 backdrop-blur-md sm:px-5" data-testid="quick-access-bar">
           <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-slate-600 sm:inline">Quick access</span>
-          <div className="ml-auto flex items-center gap-1" role="toolbar" aria-label="Workspace quick access">
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1" role="toolbar" aria-label="Workspace quick access">
             {!settings.cloud.gdrive.enabled ? (
               <QuickButton
                 label={driveButtonLabel}
@@ -255,7 +255,7 @@ export function QuickAccessBar() {
 
         <Dialog open={Boolean(panel)} onOpenChange={(open) => !open && setActivePanel("")}>
           {panel && (
-            <DialogContent className="max-h-[88vh] max-w-5xl overflow-y-auto border-[#2E3548] bg-[#0B0D12] p-5 sm:p-6" data-testid={`quick-setup-dialog-${activePanel}`}>
+            <DialogContent className="max-h-[88vh] max-w-5xl overflow-y-auto border-[#2E3548] bg-[#0B0D12] p-4 sm:p-6" data-testid={`quick-setup-dialog-${activePanel}`}>
               <DialogHeader className="pr-8">
                 <DialogTitle className="font-display">{panel.title}</DialogTitle>
                 <DialogDescription>{panel.description}</DialogDescription>
@@ -268,7 +268,7 @@ export function QuickAccessBar() {
         </Dialog>
 
         <Dialog open={installHelpOpen} onOpenChange={setInstallHelpOpen}>
-          <DialogContent className="max-w-md border-[#2E3548] bg-[#0B0D12] p-5 sm:p-6" data-testid="install-help-dialog">
+          <DialogContent className="max-w-md border-[#2E3548] bg-[#0B0D12] p-4 sm:p-6" data-testid="install-help-dialog">
             <DialogHeader className="pr-8">
               <DialogTitle className="font-display">{isInstalled ? "Sonexa is installed" : "Install Sonexa on desktop"}</DialogTitle>
               <DialogDescription>

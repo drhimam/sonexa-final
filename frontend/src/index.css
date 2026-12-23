@@ -12,6 +12,26 @@ body {
   background: #0b0d12;
 }
 
+.doc-md {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-md pre,
+.doc-md table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.doc-md table {
+  display: block;
+}
+
+.doc-md img {
+  max-width: 100%;
+  height: auto;
+}
+
 h1, h2, h3, h4, .font-display {
   font-family: "Plus Jakarta Sans", sans-serif;
 }

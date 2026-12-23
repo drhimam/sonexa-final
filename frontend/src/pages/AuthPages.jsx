@@ -10,12 +10,12 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 function AuthFrame({ eyebrow, title, description, children }) {
   return (
     <div className="min-h-screen bg-[#0B0D12] text-slate-200">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <BrandLogo ariaLabel="Sonexa home" />
         <Link to="/" className="text-sm text-slate-400 hover:text-white">Back to home</Link>
       </header>
-      <main className="mx-auto flex min-h-[calc(100vh-150px)] max-w-lg items-center px-6 py-12">
-        <section className="w-full rounded-2xl border border-[#2E3548] bg-[#12151E] p-6 shadow-2xl shadow-black/20 sm:p-8">
+      <main className="mx-auto flex min-h-[calc(100vh-150px)] max-w-lg items-center px-4 py-8 sm:px-6 sm:py-12">
+        <section className="w-full min-w-0 rounded-2xl border border-[#2E3548] bg-[#12151E] p-5 shadow-2xl shadow-black/20 sm:p-8">
           <Link to="/" className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300"><ArrowLeft className="h-3.5 w-3.5" /> Sonexa home</Link>
           <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.22em] text-indigo-300">{eyebrow}</p>
           <h1 className="mt-2 font-display text-2xl font-bold text-white">{title}</h1>
@@ -32,7 +32,7 @@ function Field({ label, ...props }) {
   return (
     <label className="block space-y-1.5">
       <span className="text-xs font-medium text-slate-300">{label}</span>
-      <input {...props} className="h-10 w-full rounded-lg border border-[#2E3548] bg-[#0B0D12] px-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-indigo-500" />
+      <input {...props} className="h-11 w-full rounded-lg border border-[#2E3548] bg-[#0B0D12] px-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-indigo-500" />
     </label>
   );
 }
@@ -48,7 +48,7 @@ function FormMessage({ error, message }) {
 
 function SubmitButton({ busy, children, testId }) {
   return (
-    <button type="submit" disabled={busy} data-testid={testId} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60">
+    <button type="submit" disabled={busy} data-testid={testId} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60">
       {busy && <LoaderCircle className="h-4 w-4 animate-spin" />}
       {children}
     </button>

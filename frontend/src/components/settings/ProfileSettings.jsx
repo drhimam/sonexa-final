@@ -14,9 +14,9 @@ export function ProfileSettings() {
     <>
       <AccountSyncNotice accountSync={accountSync} />
       <Panel title="Profile" description="Used to personalise documents (e.g. as the default author/owner)." testId="profile-panel">
-        <div className="mb-6 flex items-center gap-4">
+        <div className="mb-6 flex min-w-0 items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 font-display text-lg font-bold text-white" data-testid="profile-avatar">{initials}</div>
-          <div>
+          <div className="min-w-0 break-words">
             <div className="text-base font-semibold text-white" data-testid="profile-display-name">{p.name || "Your name"}</div>
             <div className="text-xs text-slate-500">{p.email || "you@company.com"}</div>
           </div>

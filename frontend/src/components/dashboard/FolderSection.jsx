@@ -31,22 +31,22 @@ export function FolderSection({ folder, folders, sessions, docCounts, open, onTo
 
   return (
     <Collapsible id={`folder-${folder.id}`} open={open} className="fade-up scroll-mt-6 overflow-hidden rounded-xl border border-[#2E3548] bg-[#12151E]" style={{ animationDelay: `${delay}ms` }} data-testid={`folder-accordion-${key}`}>
-      <div className="flex items-center gap-3 px-4 py-3.5">
-        <button onClick={onToggle} className="flex flex-1 items-center gap-3 text-left" data-testid={`folder-toggle-${key}`} aria-expanded={open}>
+      <div className="flex min-w-0 items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4 sm:py-3.5">
+        <button onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-2 text-left sm:gap-3" data-testid={`folder-toggle-${key}`} aria-expanded={open}>
           <ChevronRight className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${open ? "rotate-90" : ""}`} />
           <Folder className="h-4 w-4 text-amber-400" />
-          <span className="font-display text-sm font-bold uppercase tracking-[0.08em] text-white" data-testid={`folder-name-${key}`}>{folder.name}</span>
-          <span className="rounded-full bg-[#1A1E2B] px-2 py-0.5 font-mono text-[10px] text-slate-400" data-testid={`folder-count-${key}`}>{sessions.length}</span>
+          <span className="min-w-0 truncate font-display text-sm font-bold uppercase tracking-[0.08em] text-white" data-testid={`folder-name-${key}`}>{folder.name}</span>
+          <span className="shrink-0 rounded-full bg-[#1A1E2B] px-2 py-0.5 font-mono text-[10px] text-slate-400" data-testid={`folder-count-${key}`}>{sessions.length}</span>
           <span className="hidden font-mono text-[10px] text-slate-500 sm:inline">{fmtTime(dur)}</span>
         </button>
-        <button onClick={() => setSummary(true)} className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-slate-400 transition-colors hover:bg-[#24293A] hover:text-amber-300" title="Combined summary of this folder" data-testid={`folder-summary-btn-${key}`}>
+        <button onClick={() => setSummary(true)} className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md text-xs text-slate-400 transition-colors hover:bg-[#24293A] hover:text-amber-300 sm:flex sm:w-auto sm:gap-1.5 sm:px-2" title="Combined summary of this folder" data-testid={`folder-summary-btn-${key}`}>
           <Layers className="h-4 w-4" /><span className="hidden md:inline">Folder summary</span>
         </button>
-        <button onClick={() => openNew({ folderId: folder.id })} className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-[#24293A] hover:text-white" title="New session here" data-testid={`folder-add-session-${key}`}>
+        <button onClick={() => openNew({ folderId: folder.id })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-[#24293A] hover:text-white" title="New session here" data-testid={`folder-add-session-${key}`}>
           <Plus className="h-4 w-4" />
         </button>
         <DropdownMenu>
-          <DropdownMenuTrigger className="rounded-md p-1.5 text-slate-400 hover:bg-[#24293A] hover:text-white" data-testid={`folder-menu-${key}`}>
+          <DropdownMenuTrigger className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-[#24293A] hover:text-white" data-testid={`folder-menu-${key}`}>
             <MoreHorizontal className="h-4 w-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

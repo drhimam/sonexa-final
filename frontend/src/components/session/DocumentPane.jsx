@@ -58,9 +58,9 @@ export function DocumentPane({ session, viewDocId, setViewDocId }) {
         <button onClick={() => navigate("/app/settings/templates")} className="flex items-center gap-1 rounded-full border border-dashed border-[#2E3548] px-3 py-1.5 text-xs text-slate-500 hover:text-slate-300" data-testid="add-custom-template-chip"><Plus className="h-3.5 w-3.5" />Custom prompt</button>
       </div>
 
-      <div className="mt-3 flex gap-2">
-        <Input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Optional: extra instructions (tone, length, audience)…" className="h-10 text-xs" data-testid="doc-extra-instructions-input" />
-        <Button onClick={generate} disabled={!ready || stream !== null} className="h-10 shrink-0 bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400" data-testid="generate-document-btn">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <Input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Optional: extra instructions (tone, length, audience)…" className="h-10 min-w-0 text-xs" data-testid="doc-extra-instructions-input" />
+        <Button onClick={generate} disabled={!ready || stream !== null} className="h-10 w-full shrink-0 bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400 sm:w-auto" data-testid="generate-document-btn">
           {stream !== null ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}Generate
         </Button>
       </div>

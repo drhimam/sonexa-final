@@ -29,7 +29,7 @@ export function BillingSettings() {
         testId="billing-panel"
         right={<span className="rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-emerald-300" data-testid="current-plan-badge">Free forever</span>}
       >
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5" data-testid="plan-card-free">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 sm:p-5" data-testid="plan-card-free">
           <div className="font-display text-base font-semibold text-white">Free for everyone</div>
           <div className="mt-2 flex items-baseline gap-1">
             <span className="font-display text-3xl font-extrabold text-white">$0</span>
@@ -48,9 +48,9 @@ export function BillingSettings() {
 
       <Panel title="Support Sonexa" description="Donations are completely optional and help support the project." testId="donations-panel">
         <div className="flex flex-col gap-4 rounded-lg border border-[#2E3548] bg-[#0B0D12] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-slate-300">
+          <div className="min-w-0 break-words text-sm text-slate-300">
             To donate, send any amount through PayPal to{" "}
-            <span className="font-mono text-indigo-300" data-testid="paypal-donation-email">{PAYPAL_EMAIL}</span>
+            <span className="break-all font-mono text-indigo-300" data-testid="paypal-donation-email">{PAYPAL_EMAIL}</span>
           </div>
           <Button variant="outline" onClick={copyDonationEmail} data-testid="copy-donation-email">
             <Copy />

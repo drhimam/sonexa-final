@@ -23,7 +23,7 @@ const SORTS = {
 
 function Stat({ label, value, testId }) {
   return (
-    <div className="rounded-xl border border-[#2E3548] bg-[#12151E] px-5 py-4" data-testid={testId}>
+    <div className="rounded-xl border border-[#2E3548] bg-[#12151E] px-3 py-3 sm:px-5 sm:py-4" data-testid={testId}>
       <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">{label}</div>
       <div className="mt-1 font-display text-2xl font-bold text-white">{value}</div>
     </div>
@@ -81,10 +81,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 lg:px-10" data-testid="dashboard-page">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-10" data-testid="dashboard-page">
       <div className="fade-up">
-        <PageHeader eyebrow="Workspace" title="Your sessions, filed." subtitle="Record, upload or link audio. Transcripts and documents are stored privately on this device and organised by folder.">
-        </PageHeader>
+        <PageHeader eyebrow="Workspace" title="Your sessions, filed." subtitle="Record, upload or link audio. Transcripts and documents are stored privately on this device and organised by folder." />
       </div>
 
       <div className="fade-up mt-8 grid grid-cols-2 gap-3 md:grid-cols-4" style={{ animationDelay: "80ms" }}>
@@ -129,7 +128,7 @@ export default function Dashboard() {
           />
         ))}
         {folders.length === 0 && (
-          <div className="rounded-xl border border-dashed border-[#2E3548] bg-[#12151E]/60 px-6 py-16 text-center" data-testid="empty-folders-state">
+          <div className="rounded-xl border border-dashed border-[#2E3548] bg-[#12151E]/60 px-4 py-12 text-center sm:px-6 sm:py-16" data-testid="empty-folders-state">
             <FolderOpen className="mx-auto h-8 w-8 text-slate-600" />
             <h3 className="mt-4 font-display text-lg font-semibold text-white">Create your first folder</h3>
             <p className="mx-auto mt-1 max-w-sm text-sm text-slate-400">Every session lives in a folder, e.g. CLIENT CALLS, LECTURES or PODCAST.</p>

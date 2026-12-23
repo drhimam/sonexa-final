@@ -22,7 +22,7 @@ function TemplateDialog({ value, onClose }) {
   };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl border-[#2E3548] bg-[#12151E]" data-testid="template-dialog">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto border-[#2E3548] bg-[#12151E] p-4 sm:p-6" data-testid="template-dialog">
         <DialogHeader>
           <DialogTitle className="font-display">{value.id ? "Edit template" : "New document template"}</DialogTitle>
           <DialogDescription>Describe the document you want. The transcript is attached automatically.</DialogDescription>
@@ -35,7 +35,7 @@ function TemplateDialog({ value, onClose }) {
             <Textarea rows={9} value={t.prompt} onChange={(e) => setT({ ...t, prompt: e.target.value })} placeholder="Write a sales call debrief with sections: Customer pains, Objections, Buying signals, Pricing discussed, Next steps with owners…" className="font-mono text-xs" data-testid="template-prompt-input" />
           </div>
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button onClick={save} data-testid="template-save-btn">Save template</Button>
         </div>
@@ -47,14 +47,14 @@ function TemplateDialog({ value, onClose }) {
 function Card({ t, actions }) {
   const Icon = templateIcon(t);
   return (
-    <div className="group flex flex-col rounded-xl border border-[#2E3548] bg-[#12151E] p-5 transition-colors hover:border-indigo-500/40" data-testid={`template-card-${t.id}`}>
+    <div className="group flex min-w-0 flex-col rounded-xl border border-[#2E3548] bg-[#12151E] p-5 transition-colors hover:border-indigo-500/40" data-testid={`template-card-${t.id}`}>
       <div className="flex items-start justify-between">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1A1E2B] text-indigo-300"><Icon className="h-4 w-4" /></div>
         <div className="flex gap-1 opacity-70 group-hover:opacity-100">{actions}</div>
       </div>
-      <h3 className="mt-4 font-display text-base font-semibold text-white">{t.name}</h3>
-      <p className="mt-1 text-xs text-slate-400">{t.description || "Custom prompt"}</p>
-      <p className="mt-3 line-clamp-3 font-mono text-[11px] leading-relaxed text-slate-500">{t.prompt}</p>
+      <h3 className="mt-4 break-words font-display text-base font-semibold text-white">{t.name}</h3>
+      <p className="mt-1 break-words text-xs text-slate-400">{t.description || "Custom prompt"}</p>
+      <p className="mt-3 break-words line-clamp-3 font-mono text-[11px] leading-relaxed text-slate-500">{t.prompt}</p>
     </div>
   );
 }
@@ -76,7 +76,7 @@ export function TemplatesSettings() {
       />
 
       <h2 className="mt-8 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">Your templates</h2>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="custom-templates-grid">
+      <div className="mt-3 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="custom-templates-grid">
         {custom.map((t) => (
           <Card key={t.id} t={t} actions={<>{iconBtn(Pencil, () => setEditing(t), "Edit", `edit-template-${t.id}`)}{iconBtn(Trash2, () => setToDelete(t), "Delete", `delete-template-${t.id}`)}</>} />
         ))}
@@ -88,7 +88,7 @@ export function TemplatesSettings() {
       </div>
 
       <h2 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">Built-in</h2>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-3 grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {BUILTIN_TEMPLATES.map((t) => (
           <Card key={t.id} t={t} actions={iconBtn(Copy, () => setEditing({ name: `${t.name} (custom)`, description: t.description, prompt: t.prompt }), "Duplicate", `duplicate-template-${t.id}`)} />
         ))}

@@ -54,7 +54,7 @@ function ProviderCard({ kind, title, description, presets }) {
       testId={`provider-card-${kind}`}
       right={<span className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ${isConfigured(cfg) ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"}`} data-testid={`${kind}-provider-status`}>{isConfigured(cfg) ? "Configured" : "Not set"}</span>}
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <Field label="Provider">
           <Select value={cfg.preset} onValueChange={pickPreset}>
             <SelectTrigger data-testid={`${kind}-preset-select`}><SelectValue /></SelectTrigger>
@@ -110,12 +110,12 @@ function ProviderCard({ kind, title, description, presets }) {
       {kind === "transcription" && cfg.preset === "deepgram" ? (
         <div className="mt-5 flex gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 text-xs text-slate-400">
           <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
-          <div><div className="text-sm text-slate-200">Direct connection</div>Deepgram accepts browser requests, so the privacy relay is not used. Your audio and key are sent directly from this browser to Deepgram.</div>
+          <div className="min-w-0 break-words"><div className="text-sm text-slate-200">Direct connection</div>Deepgram accepts browser requests, so the privacy relay is not used. Your audio and key are sent directly from this browser to Deepgram.</div>
         </div>
       ) : (
         <div className="mt-5 flex flex-col gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 sm:flex-row sm:items-center">
           <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
-          <div className="flex-1 text-xs text-slate-400">
+          <div className="min-w-0 flex-1 text-xs text-slate-400">
             <div className="text-sm text-slate-200">Use privacy relay</div>
             Requests go straight from your browser to the provider. Turn this on only if the provider blocks browser calls — Sonexa forwards them without storing or logging anything. Not available for local servers.
             {!isRelayConfigured && !preset?.local && <p className="mt-1 text-amber-300">The relay is not configured in this deployment. Turn it off or deploy an API backend and set REACT_APP_BACKEND_URL.</p>}
@@ -142,7 +142,7 @@ export function ProvidersSettings() {
       <Panel title="Encrypted provider settings" testId="provider-vault-unlocked">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
-          <div className="flex-1 text-xs text-slate-400">
+          <div className="min-w-0 flex-1 text-xs text-slate-400">
             <div className="text-sm text-slate-200">
               {providerVault.saveStatus === "saving" ? "Saving encrypted settings…" : "Vault unlocked"}
             </div>

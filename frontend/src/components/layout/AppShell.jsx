@@ -43,7 +43,7 @@ export default function AppShell() {
       <SearchProvider>
       <Shortcuts />
       <>
-        <div className="grain relative flex h-screen overflow-hidden bg-[#0B0D12] text-slate-200">
+        <div className="grain relative flex h-dvh min-h-0 overflow-hidden bg-[#0B0D12] text-slate-200">
           <Sidebar onOpenSettings={setSettingsPopupTab} />
           <div className="flex min-w-0 flex-1 flex-col">
             <QuickAccessBar />
@@ -54,7 +54,7 @@ export default function AppShell() {
         </div>
         <Dialog open={Boolean(settingsPopupTab)} onOpenChange={(open) => !open && setSettingsPopupTab("")}>
           {settingsPopupTab && (
-            <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto border-[#2E3548] bg-[#0B0D12] p-5 sm:p-6" data-testid="sidebar-settings-dialog">
+            <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto border-[#2E3548] bg-[#0B0D12] p-4 sm:p-6" data-testid="sidebar-settings-dialog">
               <DialogHeader className="pr-8">
                 <DialogTitle className="font-display">Settings</DialogTitle>
                 <DialogDescription>Manage your profile, providers, storage, and workspace preferences without leaving this page.</DialogDescription>

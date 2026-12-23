@@ -24,7 +24,7 @@ export function PreferencesSettings() {
       <Panel title="Appearance" description="Choose the theme used across your workspace." testId="prefs-appearance-panel">
         <Row title="Page theme" hint="Your choice is saved to your account and applies when you sign in on another device.">
           <Select value={p.theme || "dark"} onValueChange={set("theme")}>
-            <SelectTrigger className="w-40" data-testid="pref-theme-select"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-40 max-w-full" data-testid="pref-theme-select"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="dark">Dark</SelectItem>
               <SelectItem value="light">Light</SelectItem>
@@ -42,13 +42,13 @@ export function PreferencesSettings() {
         </Row>
         <Row title="Default document template" hint="Custom template definitions remain on this device.">
           <Select value={([...BUILTIN_TEMPLATES, ...custom].some((t) => t.id === p.defaultTemplate) ? p.defaultTemplate : "brief")} onValueChange={set("defaultTemplate")}>
-            <SelectTrigger className="w-52" data-testid="pref-default-template-select"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-52 max-w-full" data-testid="pref-default-template-select"><SelectValue /></SelectTrigger>
             <SelectContent>{[...BUILTIN_TEMPLATES, ...custom].map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
           </Select>
         </Row>
         <Row title="Default folder for new sessions">
           <Select value={p.defaultFolderId || "none"} onValueChange={(v) => update("prefs", { defaultFolderId: v === "none" ? "" : v })}>
-            <SelectTrigger className="w-52" data-testid="pref-default-folder-select"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-52 max-w-full" data-testid="pref-default-folder-select"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Ask every time</SelectItem>
               {folders.map((f) => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
@@ -60,7 +60,7 @@ export function PreferencesSettings() {
       <Panel title="Playback & transcript" testId="prefs-playback-panel">
         <Row title="Default playback speed">
           <Select value={String(p.playbackRate)} onValueChange={(v) => update("prefs", { playbackRate: Number(v) })}>
-            <SelectTrigger className="w-32" data-testid="pref-playback-rate-select"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-32 max-w-full" data-testid="pref-playback-rate-select"><SelectValue /></SelectTrigger>
             <SelectContent>{[0.75, 1, 1.25, 1.5, 2].map((r) => <SelectItem key={r} value={String(r)}>{r}x</SelectItem>)}</SelectContent>
           </Select>
         </Row>
@@ -76,7 +76,7 @@ export function PreferencesSettings() {
         <div className="grid gap-2 sm:grid-cols-2">
           {SHORTCUTS.map(([k, d]) => (
             <div key={k} className="flex items-center justify-between rounded-lg border border-[#1f2433] px-3 py-2 text-sm text-slate-300">
-              {d}<kbd className="rounded bg-[#1A1E2B] px-2 py-0.5 font-mono text-[11px] text-slate-200">{k}</kbd>
+              <span className="min-w-0">{d}</span><kbd className="shrink-0 rounded bg-[#1A1E2B] px-2 py-0.5 font-mono text-[11px] text-slate-200">{k}</kbd>
             </div>
           ))}
         </div>

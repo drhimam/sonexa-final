@@ -46,9 +46,9 @@ function FolderField({ folders, folderId, setFolderId, creating, setCreating, ne
       </div>
     );
   return (
-    <div className="flex gap-2">
+    <div className="flex min-w-0 gap-2">
       <Select value={folderId} onValueChange={setFolderId}>
-        <SelectTrigger data-testid="folder-select-trigger" className="flex-1">
+      <SelectTrigger data-testid="folder-select-trigger" className="min-w-0 flex-1">
           <SelectValue placeholder="Select a folder…" />
         </SelectTrigger>
         <SelectContent>
@@ -198,7 +198,7 @@ export function NewSessionDialog({ open, onOpenChange, source: initialSource, fo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl border-[#2E3548] bg-[#12151E]" data-testid="new-session-dialog">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto border-[#2E3548] bg-[#12151E] p-4 sm:p-6" data-testid="new-session-dialog">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">New session</DialogTitle>
           <DialogDescription>Everything is saved on this device. Pick where it lives first.</DialogDescription>
@@ -314,9 +314,9 @@ export function NewSessionDialog({ open, onOpenChange, source: initialSource, fo
           )}
         </div>
 
-        <div className="mt-2 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} data-testid="new-session-cancel-btn">Cancel</Button>
-          <Button onClick={submit} disabled={!ready || busy} data-testid="new-session-submit-btn" className="bg-indigo-600 hover:bg-indigo-500">
+        <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={() => onOpenChange(false)} data-testid="new-session-cancel-btn" className="w-full sm:w-auto">Cancel</Button>
+          <Button onClick={submit} disabled={!ready || busy} data-testid="new-session-submit-btn" className="w-full bg-indigo-600 hover:bg-indigo-500 sm:w-auto">
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {source === "mic" || source === "system" ? "Continue to recorder" : batch ? "Import videos" : "Create session"}
           </Button>

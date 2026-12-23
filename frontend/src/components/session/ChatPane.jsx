@@ -94,7 +94,7 @@ export function ChatPane({ session }) {
   };
 
   return (
-    <div className="flex h-[640px] flex-col" data-testid="chat-pane">
+    <div className="flex h-[min(640px,calc(100dvh-12rem))] min-h-[320px] flex-col sm:h-[640px]" data-testid="chat-pane">
       <div className="flex-1 space-y-4 overflow-y-auto p-4 scroll-thin" data-testid="chat-messages">
         {!messages.length && pending === null && (
           <div className="py-10 text-center">
@@ -142,7 +142,7 @@ export function ChatPane({ session }) {
         )}
         <div ref={endRef} />
       </div>
-      <div className="flex items-end gap-2 border-t border-[#1f2433] p-3">
+      <div className="flex min-w-0 items-end gap-2 border-t border-[#1f2433] p-2 sm:p-3">
         {messages.length > 0 && (
           <Button size="icon" variant="ghost" title="Clear chat" onClick={() => db.messages.where("sessionId").equals(session.id).delete()} data-testid="chat-clear-btn"><Eraser className="h-4 w-4" /></Button>
         )}
@@ -152,7 +152,7 @@ export function ChatPane({ session }) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
           placeholder={ready ? "Ask about this transcript… (Enter to send)" : "Transcript required"}
-          className="min-h-[44px] resize-none text-sm"
+          className="min-h-[44px] min-w-0 flex-1 resize-none text-sm"
           rows={1}
           data-testid="chat-input"
         />

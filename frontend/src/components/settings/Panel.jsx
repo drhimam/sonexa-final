@@ -1,12 +1,12 @@
 export function Panel({ title, description, children, right, testId }) {
   return (
-    <section className="rounded-xl border border-[#2E3548] bg-[#12151E] p-6" data-testid={testId}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
+    <section className="min-w-0 rounded-xl border border-[#2E3548] bg-[#12151E] p-4 sm:p-6" data-testid={testId}>
+      <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
+        <div className="min-w-0">
           <h3 className="font-display text-lg font-semibold text-white">{title}</h3>
-          {description && <p className="mt-1 text-sm text-slate-400">{description}</p>}
+          {description && <p className="mt-1 break-words text-sm text-slate-400">{description}</p>}
         </div>
-        {right}
+        {right && <div className="max-w-full shrink-0 sm:self-start">{right}</div>}
       </div>
       {children && <div className="mt-5">{children}</div>}
     </section>
@@ -25,12 +25,12 @@ export function Field({ label, hint, children }) {
 
 export function Row({ title, hint, children }) {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-[#1f2433] py-4 last:border-0">
-      <div>
+    <div className="flex min-w-0 flex-col gap-3 border-b border-[#1f2433] py-4 last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="min-w-0">
         <div className="text-sm text-slate-100">{title}</div>
         {hint && <div className="mt-0.5 text-xs text-slate-500">{hint}</div>}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className="max-w-full shrink-0 self-end sm:self-auto">{children}</div>
     </div>
   );
 }

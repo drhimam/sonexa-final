@@ -27,12 +27,12 @@ function CloudCard({ id, name, logo, blurb, cfg, onToggle, onBackup, onRestore, 
     }
   };
   return (
-    <div className={`rounded-xl border bg-[#12151E] p-6 transition-colors ${cfg.enabled ? "border-emerald-500/30" : "border-[#2E3548]"}`} data-testid={`cloud-card-${id}`}>
-      <div className="flex items-center gap-4">
+    <div className={`min-w-0 rounded-xl border bg-[#12151E] p-4 transition-colors sm:p-6 ${cfg.enabled ? "border-emerald-500/30" : "border-[#2E3548]"}`} data-testid={`cloud-card-${id}`}>
+      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
         {logo}
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <div className="font-display text-base font-semibold text-white">{name}</div>
-          <div className="text-xs text-slate-400" data-testid={`cloud-status-${id}`}>
+          <div className="break-words text-xs text-slate-400" data-testid={`cloud-status-${id}`}>
             {cfg.enabled ? <span className="text-emerald-400">Connected{cfg.account ? ` · ${cfg.account}` : ""}</span> : blurb}
             {cfg.lastSync && <span className="ml-2 font-mono text-[10px] text-slate-500">Last backup {fmtDate(cfg.lastSync)}</span>}
           </div>
@@ -40,7 +40,7 @@ function CloudCard({ id, name, logo, blurb, cfg, onToggle, onBackup, onRestore, 
         {busy === "toggle" && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
         <Switch checked={cfg.enabled} onCheckedChange={(v) => run("toggle", () => onToggle(v))()} data-testid={`cloud-toggle-${id}`} />
       </div>
-      <div className="mt-5 grid gap-4 md:grid-cols-2">{children}</div>
+      <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2">{children}</div>
       {cfg.enabled && (
         <div className="mt-5 flex flex-wrap gap-2">
           <Button onClick={run("backup", onBackup)} disabled={!!busy} className="bg-indigo-600 hover:bg-indigo-500" data-testid={`cloud-backup-${id}`}>
@@ -54,7 +54,7 @@ function CloudCard({ id, name, logo, blurb, cfg, onToggle, onBackup, onRestore, 
       {help && (
         <Collapsible className="mt-4">
           <CollapsibleTrigger className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300" data-testid={`cloud-help-${id}`}><ChevronDown className="h-3.5 w-3.5" />Setup guide</CollapsibleTrigger>
-          <CollapsibleContent className="mt-2 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 text-xs leading-relaxed text-slate-400">{help}</CollapsibleContent>
+          <CollapsibleContent className="mt-2 break-words rounded-lg border border-[#1f2433] bg-[#0B0D12] p-3 text-xs leading-relaxed text-slate-400 sm:p-4">{help}</CollapsibleContent>
         </Collapsible>
       )}
     </div>
@@ -150,7 +150,7 @@ export function CloudSettings() {
           <CollapsibleTrigger className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300" data-testid="gdrive-advanced-trigger">
             <ChevronDown className="h-3.5 w-3.5" />Advanced: Use custom Google Cloud project
           </CollapsibleTrigger>
-          <CollapsibleContent className="mt-3 grid gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 md:grid-cols-2">
+          <CollapsibleContent className="mt-3 grid min-w-0 gap-4 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-3 sm:p-4 md:grid-cols-2">
             <Field label="OAuth Client ID (optional)">
               <Input value={c.gdrive.clientId} onChange={(e) => update("cloud.gdrive", { clientId: e.target.value })} placeholder="Built-in client used when blank" data-testid="gdrive-client-id-input" />
             </Field>
@@ -179,7 +179,7 @@ export function CloudSettings() {
         <Field label="Server URL"><Input value={c.webdav.url} onChange={(e) => update("cloud.webdav", { url: e.target.value })} placeholder="https://cloud.example.com/remote.php/dav/files/me" data-testid="webdav-url-input" /></Field>
         <Field label="Username"><Input value={c.webdav.username} onChange={(e) => update("cloud.webdav", { username: e.target.value })} autoComplete="off" data-testid="webdav-username-input" /></Field>
         <Field label="Password / app password"><Input type="password" value={c.webdav.password} onChange={(e) => update("cloud.webdav", { password: e.target.value })} autoComplete="new-password" data-testid="webdav-password-input" /></Field>
-        <div className="flex items-end justify-between rounded-lg border border-[#1f2433] px-3 py-2.5">
+        <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-[#1f2433] px-3 py-2.5">
           <span className="text-xs text-slate-400">Connect directly (local network)</span>
           <Switch checked={c.webdav.direct} onCheckedChange={(v) => update("cloud.webdav", { direct: v })} data-testid="webdav-direct-switch" />
         </div>

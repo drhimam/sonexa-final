@@ -170,7 +170,7 @@ export default function SessionPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1500px] px-6 py-6 lg:px-8" data-testid="session-page">
+    <div className="mx-auto max-w-[1500px] px-4 py-4 sm:px-6 sm:py-6 lg:px-8" data-testid="session-page">
       <div className="flex flex-wrap items-center gap-3">
         <Link to="/app" className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300" data-testid="back-to-dashboard-link">
           <ChevronLeft className="h-3.5 w-3.5" /> Workspace
@@ -187,7 +187,7 @@ export default function SessionPage() {
               key={session.id + session.title}
               defaultValue={session.title}
               onBlur={(e) => e.target.value.trim() && e.target.value !== session.title && updateSession(id, { title: e.target.value.trim() })}
-              className="h-auto border-transparent bg-transparent px-1 py-0.5 font-display text-2xl font-bold text-white hover:border-[#2E3548] focus:border-indigo-500"
+              className="h-auto border-transparent bg-transparent px-1 py-0.5 font-display text-xl font-bold text-white hover:border-[#2E3548] focus:border-indigo-500 sm:text-2xl"
               data-testid="session-title-edit-input"
             />
             <div className="flex items-center gap-3 px-1 font-mono text-[11px] text-slate-500">
@@ -238,11 +238,11 @@ export default function SessionPage() {
 
       <Tabs value={tab} onValueChange={setTab} className="mt-5">
         <TabsList className="h-auto flex-wrap justify-start gap-1 border border-[#2E3548] bg-[#12151E] p-1" data-testid="session-tabs">
-          <TabsTrigger value="transcript" className="px-4 py-2" data-testid="tab-transcript">Transcript</TabsTrigger>
-          <TabsTrigger value="enhanced" className="px-4 py-2" data-testid="tab-enhanced">Enhanced transcript</TabsTrigger>
-          <TabsTrigger value="document" className="px-4 py-2" data-testid="tab-document">Generate</TabsTrigger>
-          <TabsTrigger value="chat" className="px-4 py-2" data-testid="tab-chat">Chat</TabsTrigger>
-          <TabsTrigger value="saved" className="px-4 py-2" data-testid="tab-saved">Saved docs</TabsTrigger>
+          <TabsTrigger value="transcript" className="px-3 py-2 text-xs sm:px-4 sm:text-sm" data-testid="tab-transcript">Transcript</TabsTrigger>
+          <TabsTrigger value="enhanced" className="px-3 py-2 text-xs sm:px-4 sm:text-sm" data-testid="tab-enhanced">Enhanced transcript</TabsTrigger>
+          <TabsTrigger value="document" className="px-3 py-2 text-xs sm:px-4 sm:text-sm" data-testid="tab-document">Generate</TabsTrigger>
+          <TabsTrigger value="chat" className="px-3 py-2 text-xs sm:px-4 sm:text-sm" data-testid="tab-chat">Chat</TabsTrigger>
+          <TabsTrigger value="saved" className="px-3 py-2 text-xs sm:px-4 sm:text-sm" data-testid="tab-saved">Saved docs</TabsTrigger>
         </TabsList>
 
         <TabsContent value="transcript" className="mt-4 space-y-4">

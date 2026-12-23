@@ -58,13 +58,13 @@ export function TranscriptPane({ session, time, seek, hasAudio, onTranscribe, bu
 
   return (
     <div className="flex max-h-[720px] min-h-[420px] flex-col rounded-xl border border-[#2E3548] bg-[#12151E]" data-testid="transcript-pane">
-      <div className="flex items-center gap-2 border-b border-[#1f2433] px-4 py-3">
-        <h3 className="mr-auto font-display text-sm font-semibold text-white">Transcript</h3>
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#1f2433] px-3 py-2 sm:flex-nowrap sm:gap-2 sm:px-4 sm:py-3">
+        <h3 className="mr-auto basis-full font-display text-sm font-semibold text-white sm:basis-auto">Transcript</h3>
         {segs.length > 0 && (
           <>
-            <div className="relative">
+            <div className="relative order-last w-full sm:order-none sm:w-36">
               <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find" className="h-8 w-36 pl-8 text-xs" data-testid="transcript-search-input" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find" className="h-8 w-full pl-8 text-xs sm:w-36" data-testid="transcript-search-input" />
             </div>
             <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => update("prefs", { showTimestamps: !settings.prefs.showTimestamps })} title="Toggle timestamps" data-testid="toggle-timestamps-btn"><Captions className="h-4 w-4" /></Button>
             <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditing(!editing)} title={editing ? "Done editing" : "Edit transcript"} data-testid="edit-transcript-btn">{editing ? <Check className="h-4 w-4 text-emerald-400" /> : <Pencil className="h-4 w-4" />}</Button>

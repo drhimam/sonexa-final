@@ -75,8 +75,8 @@ export function DocViewer({ doc, onDeleted }) {
   const viewer = (
     <div className={focusMode ? "fixed inset-0 z-[9999] overflow-y-auto bg-[#0B0D12] p-3 sm:p-8" : ""} data-testid="doc-focus-shell">
       <div className={`rounded-lg border border-[#1f2433] bg-[#0B0D12] ${focusMode ? "mx-auto min-h-full max-w-5xl" : ""}`} data-testid="doc-viewer">
-        <div className="flex items-center gap-2 border-b border-[#1f2433] px-4 py-2.5" data-testid="doc-viewer-toolbar">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1 border-b border-[#1f2433] px-3 py-2.5 sm:flex-nowrap sm:gap-2 sm:px-4" data-testid="doc-viewer-toolbar">
+          <div className="min-w-0 basis-full flex-1 sm:basis-auto">
             <div className="truncate text-sm font-semibold text-white" data-testid="doc-viewer-title">{doc.title}</div>
             <div className="font-mono text-[10px] text-slate-500">{doc.templateName} · {fmtDate(doc.updatedAt || doc.createdAt)}</div>
           </div>

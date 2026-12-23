@@ -78,9 +78,9 @@ export default function ProviderVaultGate() {
           : "Enter your PIN to decrypt your saved AI, transcription, and YouTube provider settings."}
         testId="provider-vault-gate"
       >
-        <div className="mb-5 flex gap-3 rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-4 text-xs leading-relaxed text-slate-300">
+        <div className="mb-5 flex min-w-0 gap-3 rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-3 text-xs leading-relaxed text-slate-300 sm:p-4">
           <ShieldCheck className="h-5 w-5 shrink-0 text-indigo-300" />
-          <div>
+          <div className="min-w-0 break-words">
             <strong className="text-white">Encrypted on this device before sync.</strong> Sonexa stores only AES-256-GCM ciphertext. Unlocking uses your account password and PIN; the password-derived key stays in memory and is cleared when you sign out. The vault locks after 15 minutes of inactivity.
             <p className="mt-2 text-amber-200">There is no recovery. If you forget your PIN or change/reset your account password, these saved settings cannot be recovered; you can delete the vault and set it up again.</p>
           </div>
@@ -94,7 +94,7 @@ export default function ProviderVaultGate() {
           </p>
         )}
 
-        <form onSubmit={submit} className="max-w-md space-y-4">
+        <form onSubmit={submit} className="w-full max-w-md space-y-4">
           {providerVault.needsAccountPassword && (
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-slate-300">Account password</span>

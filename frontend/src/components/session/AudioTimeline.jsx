@@ -48,14 +48,14 @@ export function AudioTimeline({ audioRef, audio, session, time, seek, src }) {
 
   return (
     <div className="rounded-xl border border-[#2E3548] bg-[#12151E] p-4" data-testid="audio-timeline">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-4">
         <button onClick={toggle} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white transition-[background-color,transform] hover:bg-indigo-500 active:scale-95" data-testid="audio-play-toggle">
           {playing ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
         </button>
-        <button onClick={() => skip(-10)} className="text-slate-400 hover:text-white" data-testid="audio-skip-back" title="Back 10s"><RotateCcw className="h-4 w-4" /></button>
-        <button onClick={() => skip(10)} className="text-slate-400 hover:text-white" data-testid="audio-skip-forward" title="Forward 10s"><RotateCw className="h-4 w-4" /></button>
+        <button onClick={() => skip(-10)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-[#1A1E2B] hover:text-white" data-testid="audio-skip-back" title="Back 10s"><RotateCcw className="h-4 w-4" /></button>
+        <button onClick={() => skip(10)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-[#1A1E2B] hover:text-white" data-testid="audio-skip-forward" title="Forward 10s"><RotateCw className="h-4 w-4" /></button>
 
-        <div className="relative h-14 flex-1 cursor-pointer" onClick={onBarClick} data-testid="audio-waveform">
+        <div className="relative order-last h-12 w-full flex-none cursor-pointer sm:order-none sm:h-14 sm:min-w-0 sm:flex-1" onClick={onBarClick} data-testid="audio-waveform">
           <div className="absolute inset-0 flex items-center gap-[2px]">
             {(peaks || []).map((p, i) => (
               <span key={i} className={`flex-1 rounded-full ${i / (peaks.length || 1) < progress ? "bg-indigo-400" : "bg-[#2E3548]"}`} style={{ height: `${Math.max(8, p * 100)}%` }} />
@@ -68,8 +68,8 @@ export function AudioTimeline({ audioRef, audio, session, time, seek, src }) {
         </div>
 
         <div className="hidden font-mono text-xs tabular-nums text-slate-400 sm:block" data-testid="audio-time-display">{fmtTime(time)} / {fmtTime(duration)}</div>
-        <button onClick={changeRate} className="rounded-md border border-[#2E3548] px-2 py-1 font-mono text-[11px] text-slate-300 hover:border-indigo-500" data-testid="audio-rate-btn">{rate}x</button>
-        <button onClick={() => downloadFile(audio.name || `${slug(session.title)}.${(audio.mime || "audio/webm").split("/")[1]}`, audio.blob)} className="text-slate-400 hover:text-white" title="Download audio" data-testid="audio-download-btn"><Download className="h-4 w-4" /></button>
+        <button onClick={changeRate} className="h-10 shrink-0 rounded-md border border-[#2E3548] px-2 py-1 font-mono text-[11px] text-slate-300 hover:border-indigo-500" data-testid="audio-rate-btn">{rate}x</button>
+        <button onClick={() => downloadFile(audio.name || `${slug(session.title)}.${(audio.mime || "audio/webm").split("/")[1]}`, audio.blob)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-[#1A1E2B] hover:text-white" title="Download audio" data-testid="audio-download-btn"><Download className="h-4 w-4" /></button>
       </div>
     </div>
   );

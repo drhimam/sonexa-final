@@ -15,7 +15,7 @@ function Metric({ label, value, testId }) {
   return (
     <div className="rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4" data-testid={testId}>
       <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">{label}</div>
-      <div className="mt-1 font-display text-xl font-bold text-white">{value}</div>
+      <div className="mt-1 break-words font-display text-xl font-bold text-white">{value}</div>
     </div>
   );
 }
@@ -85,17 +85,17 @@ export function StorageSettings() {
   return (
     <>
       <Panel title="Local-first storage" description="Everything lives in this browser's private database (IndexedDB). Nothing is uploaded to Sonexa." testId="storage-usage-panel">
-        <div className="flex items-end justify-between">
+        <div className="flex min-w-0 items-end justify-between gap-3">
           <div>
             <div className="font-display text-3xl font-extrabold text-white" data-testid="storage-usage-value">{est ? fmtBytes(est.usage) : "…"}</div>
-            <div className="font-mono text-xs text-slate-500">of {est ? fmtBytes(est.quota) : "…"} available to Sonexa</div>
+            <div className="break-words font-mono text-xs text-slate-500">of {est ? fmtBytes(est.quota) : "…"} available to Sonexa</div>
           </div>
           <div className="font-mono text-xs text-emerald-400">{pct.toFixed(2)}%</div>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#24293A]">
           <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500" style={{ width: `${Math.max(1, Math.min(pct, 100))}%` }} data-testid="storage-usage-bar" />
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
           <Metric label="Audio" value={fmtBytes(stats?.audioBytes)} testId="metric-audio" />
           <Metric label="Sessions" value={stats?.sessions ?? "…"} testId="metric-sessions" />
           <Metric label="Folders" value={stats?.folders ?? "…"} testId="metric-folders" />

@@ -43,7 +43,7 @@ export function YoutubeSettings() {
         testId="provider-card-youtube"
         right={<span className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ${ytConfigured(cfg) ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"}`} data-testid="youtube-provider-status">{ytConfigured(cfg) ? "Connected" : "Not set"}</span>}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid min-w-0 gap-4 md:grid-cols-2">
           <Field label="Supadata API key" hint="Encrypted and synced to your account. Cloud backups exclude it by default.">
             <div className="relative">
               <Input type={show ? "text" : "password"} value={cfg.apiKey} onChange={(e) => set({ apiKey: e.target.value.trim() })} placeholder="sd_…" className="pr-10" data-testid="youtube-apikey-input" />
@@ -64,11 +64,11 @@ export function YoutubeSettings() {
         </div>
         <div className="mt-5 flex flex-col gap-3 rounded-lg border border-[#1f2433] bg-[#0B0D12] p-4 text-xs text-slate-400 sm:flex-row sm:items-center" data-testid="youtube-key-guide">
           <Youtube className="h-5 w-5 shrink-0 text-rose-400" />
-          <div className="flex-1">
+          <div className="min-w-0 flex-1 break-words">
             <div className="text-sm text-slate-200">Get a free key</div>
             Sign up at Supadata and copy the key from your dashboard. The free plan gives about 100 caption transcripts a month, with no card needed. Your key and the link pass through Sonexa only to reach Supadata, and nothing is stored.
           </div>
-          <a href={SUPADATA_DASHBOARD} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-indigo-300 hover:text-indigo-200" data-testid="supadata-dashboard-link">Open dashboard <ExternalLink className="h-3.5 w-3.5" /></a>
+          <a href={SUPADATA_DASHBOARD} target="_blank" rel="noreferrer" className="inline-flex max-w-full shrink-0 items-center gap-1 text-indigo-300 hover:text-indigo-200" data-testid="supadata-dashboard-link">Open dashboard <ExternalLink className="h-3.5 w-3.5" /></a>
         </div>
         <div className="mt-4 flex justify-end">
           <Button variant="secondary" onClick={test} disabled={testing || !ytConfigured(cfg)} data-testid="youtube-test-btn">

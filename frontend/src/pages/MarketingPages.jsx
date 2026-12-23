@@ -63,9 +63,9 @@ const steps = [
 function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-[#1f2433] bg-[#0B0D12]/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <BrandLogo />
-        <nav className="hidden items-center gap-6 text-sm text-slate-400 md:flex" aria-label="Main navigation">
+        <nav className="order-3 flex basis-full flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400 md:order-none md:basis-auto md:gap-6 md:text-sm" aria-label="Main navigation">
           <a href="#features" className="hover:text-white">Features</a>
           <a href="#how-it-works" className="hover:text-white">How it works</a>
           <a href="#privacy" className="hover:text-white">Privacy</a>
@@ -86,12 +86,12 @@ export function LandingPage() {
       <main>
         <section className="relative overflow-hidden border-b border-[#1f2433]">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(79,70,229,0.18),transparent_55%)]" />
-          <div className="relative mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-[1.15fr_0.85fr] md:items-center md:py-28">
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:gap-12 sm:px-6 sm:py-20 md:grid-cols-[1.15fr_0.85fr] md:items-center md:py-28">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-200">
+              <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-200">
                 <Sparkles className="h-3.5 w-3.5" /> Free for everyone · local-first workspace
               </div>
-              <h1 className="mt-6 max-w-2xl font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+              <h1 className="mt-6 max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight text-white min-[375px]:text-4xl sm:text-5xl lg:text-6xl">
                 Turn conversations into work you can use.
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
@@ -126,7 +126,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-20">
+        <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20">
           <div className="max-w-2xl">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-indigo-300">One focused workspace</p>
             <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">From first recording to finished notes.</h2>
@@ -144,7 +144,7 @@ export function LandingPage() {
         </section>
 
         <section id="how-it-works" className="scroll-mt-24 border-y border-[#1f2433] bg-[#0E1118]">
-          <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <div className="max-w-2xl">
               <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-indigo-300">Getting started</p>
               <h2 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">A practical guide to Sonexa.</h2>
@@ -161,7 +161,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="privacy" className="mx-auto grid max-w-6xl gap-8 px-6 py-20 md:grid-cols-2 md:items-center">
+        <section id="privacy" className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-2 md:items-center">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-indigo-300">Your data, your choices</p>
             <h2 className="mt-3 font-display text-3xl font-bold text-white">Built to keep your work close.</h2>
@@ -177,7 +177,7 @@ export function LandingPage() {
         </section>
 
         <section className="border-t border-[#1f2433] bg-[#12151E]">
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-12 sm:flex-row sm:items-center">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 sm:px-6 sm:py-12 sm:flex-row sm:items-center">
             <div><h2 className="font-display text-2xl font-bold text-white">Start with your next conversation.</h2><p className="mt-2 text-sm text-slate-400">Create an account, verify your email, and open your workspace.</p></div>
             <Link to="/sign-up" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-500">Sign up free <ArrowRight className="h-4 w-4" /></Link>
           </div>
@@ -192,12 +192,12 @@ function LegalLayout({ title, description, children }) {
   return (
     <div className="min-h-screen bg-[#0B0D12] text-slate-200">
       <header className="border-b border-[#1f2433]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-5">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
           <BrandLogo />
           <Link to="/" className="text-sm text-slate-400 hover:text-white">Home</Link>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-6 py-12 sm:py-16">
+      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-indigo-300">https://sonexa.app</p>
         <h1 className="mt-3 font-display text-3xl font-bold text-white sm:text-4xl">{title}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-400">{description}</p>

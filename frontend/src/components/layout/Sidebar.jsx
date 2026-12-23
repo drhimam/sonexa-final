@@ -24,7 +24,7 @@ function MobileSessionsDrawer() {
         <FolderTree className="h-4 w-4" />
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="flex w-[300px] flex-col border-[#1f2433] bg-[#0B0D12] p-5" data-testid="mobile-sessions-drawer">
+        <SheetContent side="left" className="flex w-[min(300px,calc(100vw-2rem))] flex-col border-[#1f2433] bg-[#0B0D12] p-5" data-testid="mobile-sessions-drawer">
           <SheetHeader className="text-left">
             <SheetTitle className="font-display text-white">Sessions</SheetTitle>
             <SheetDescription className="text-xs">Browse every session in a folder.</SheetDescription>
@@ -66,7 +66,7 @@ function UserBlock({ onOpenSettings }) {
             <MoreHorizontal className="h-4 w-4 shrink-0 text-slate-400 lg:ml-auto" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="end" className="w-56 border-[#2E3548] bg-[#12151E] text-slate-200">
+        <DropdownMenuContent side="top" align="start" className="w-56 border-[#2E3548] bg-[#12151E] text-slate-200">
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col gap-1">
               <span className="truncate text-sm font-medium text-white">{name}</span>

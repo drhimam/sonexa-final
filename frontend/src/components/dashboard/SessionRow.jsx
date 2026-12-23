@@ -21,7 +21,7 @@ export function SessionRow({ session: s, folders, docs }) {
       tabIndex={0}
       onClick={() => navigate(`/app/session/${s.id}`)}
       onKeyDown={(e) => e.key === "Enter" && navigate(`/app/session/${s.id}`)}
-      className="group flex items-center gap-4 border-b border-[#1a1e2b] py-3 pl-12 pr-4 transition-colors last:border-0 hover:bg-[#1A1E2B]"
+      className="group flex min-w-0 items-center gap-2 border-b border-[#1a1e2b] py-3 pl-4 pr-2 transition-colors last:border-0 hover:bg-[#1A1E2B] sm:gap-4 sm:pl-12 sm:pr-4"
       data-testid={`session-row-${s.id}`}
     >
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1A1E2B] text-slate-400 group-hover:bg-[#24293A]">
@@ -30,7 +30,7 @@ export function SessionRow({ session: s, folders, docs }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-slate-100" data-testid={`session-title-${s.id}`}>{s.title}</div>
         <div className="mt-0.5 flex items-center gap-3 font-mono text-[11px] text-slate-500">
-          <span>{fmtDate(s.createdAt)}</span>
+          <span className="hidden sm:inline">{fmtDate(s.createdAt)}</span>
           <span>{fmtTime(s.duration)}</span>
           {docs > 0 && <span className="flex items-center gap-1 text-indigo-300"><FileText className="h-3 w-3" />{docs}</span>}
         </div>
