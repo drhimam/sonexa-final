@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Copy, Download, Pencil, Check, Trash2, Maximize2, Minimize2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -39,8 +40,8 @@ export function DocViewer({ doc, onDeleted }) {
     window.print();
   };
 
-  return (
-    <div className={focusMode ? "fixed inset-0 z-[100] overflow-y-auto bg-[#0B0D12] p-3 sm:p-8" : ""} data-testid="doc-focus-shell">
+  const viewer = (
+    <div className={focusMode ? "fixed inset-0 z-[9999] overflow-y-auto bg-[#0B0D12] p-3 sm:p-8" : ""} data-testid="doc-focus-shell">
       <div className={`rounded-lg border border-[#1f2433] bg-[#0B0D12] ${focusMode ? "mx-auto min-h-full max-w-5xl" : ""}`} data-testid="doc-viewer">
         <div className="flex items-center gap-2 border-b border-[#1f2433] px-4 py-2.5" data-testid="doc-viewer-toolbar">
           <div className="min-w-0 flex-1">
@@ -78,4 +79,6 @@ export function DocViewer({ doc, onDeleted }) {
       </div>
     </div>
   );
+
+  return focusMode ? createPortal(viewer, document.body) : viewer;
 }
