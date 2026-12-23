@@ -48,8 +48,8 @@ export function AuthProvider({ children }) {
     return bytes;
   }, []);
 
-  const refresh = useCallback(async () => {
-    setStatus("loading");
+  const refresh = useCallback(async (options = {}) => {
+    if (options?.preserveStatus !== true) setStatus("loading");
     setError("");
     try {
       const result = await currentAccount();
@@ -99,7 +99,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (pathname !== "/app" && !pathname.startsWith("/app/")) return undefined;
     const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") refresh();
+      if (document.visibilityState === "visible") refresh({ preserveStatus: true });
     };
     const onStorage = (event) => {
       if (event.key === AUTH_STORAGE_KEY) refresh();
