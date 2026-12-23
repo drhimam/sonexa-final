@@ -52,7 +52,8 @@ export function StorageSettings() {
     setBusy(true);
     try {
       const json = await buildBackup({ includeAudio: withAudio, settings });
-      downloadFile(`sonexa-backup-${new Date().toISOString().slice(0, 10)}.json`, json, "application/json");
+      const timestamp = new Date().toISOString().replace("T", "_").replace(/[:.]/g, "-");
+      downloadFile(`sonexa-backup-${timestamp}.json`, json, "application/json");
       toast.success(`Backup exported (${fmtBytes(json.length)})`);
     } catch (e) {
       toast.error(e.message);
