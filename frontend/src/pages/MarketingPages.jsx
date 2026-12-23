@@ -16,6 +16,7 @@ import {
   Youtube,
 } from "lucide-react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 const features = [
   {
@@ -63,9 +64,7 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-[#1f2433] bg-[#0B0D12]/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-        <Link to="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-white">
-          <AudioLines className="h-5 w-5 text-indigo-400" /> sonexa<span className="text-indigo-400">.app</span>
-        </Link>
+        <BrandLogo />
         <nav className="hidden items-center gap-6 text-sm text-slate-400 md:flex" aria-label="Main navigation">
           <a href="#features" className="hover:text-white">Features</a>
           <a href="#how-it-works" className="hover:text-white">How it works</a>
@@ -194,7 +193,7 @@ function LegalLayout({ title, description, children }) {
     <div className="min-h-screen bg-[#0B0D12] text-slate-200">
       <header className="border-b border-[#1f2433]">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-5">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-white"><AudioLines className="h-5 w-5 text-indigo-400" /> sonexa<span className="text-indigo-400">.app</span></Link>
+          <BrandLogo />
           <Link to="/" className="text-sm text-slate-400 hover:text-white">Home</Link>
         </div>
       </header>

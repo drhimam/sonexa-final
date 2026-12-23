@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40" viewBox="0 0 160 40" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="60" viewBox="0 0 250 60" role="img" aria-labelledby="title">
   <title id="title">Sonexa.app</title>
-  <g transform="translate(2 8)" fill="none" stroke="#818cf8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-    <path d="M2 10v3"/>
-    <path d="M6 6v11"/>
-    <path d="M10 3v18"/>
-    <path d="M14 8v7"/>
-    <path d="M18 5v13"/>
-    <path d="M22 10v3"/>
+  <rect x="14" y="6" width="48" height="48" rx="15" fill="#4f46e5"/>
+  <g fill="#fff">
+    <rect x="23" y="34" width="4" height="8" rx="2"/>
+    <rect x="31" y="24" width="4" height="18" rx="2"/>
+    <rect x="39" y="30" width="4" height="12" rx="2"/>
+    <rect x="47" y="21" width="4" height="21" rx="2"/>
   </g>
-  <text x="34" y="27" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="-0.8">
-    <tspan fill="#f8fafc">sonexa</tspan><tspan fill="#818cf8">.app</tspan>
+  <text x="78" y="38" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.8">
+    <tspan fill="#111827">sonexa</tspan><tspan fill="#4f46e5">.app</tspan>
   </text>
 </svg>

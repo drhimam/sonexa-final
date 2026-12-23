@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, AudioLines, LoaderCircle } from "lucide-react";
+import { ArrowLeft, LoaderCircle } from "lucide-react";
 import { FORGOT_PASSWORD, LOGIN, REGISTER, RESET_PASSWORD, VERIFY_EMAIL } from "@/constants/testIds";
 import { authRequest } from "@/lib/auth";
 import { useAuth } from "@/lib/AuthContext";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 function AuthFrame({ eyebrow, title, description, children }) {
   return (
     <div className="min-h-screen bg-[#0B0D12] text-slate-200">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Link to="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-white" aria-label="Sonexa home">
-          <AudioLines className="h-5 w-5 text-indigo-400" /> sonexa<span className="text-indigo-400">.app</span>
-        </Link>
+        <BrandLogo ariaLabel="Sonexa home" />
         <Link to="/" className="text-sm text-slate-400 hover:text-white">Back to home</Link>
       </header>
       <main className="mx-auto flex min-h-[calc(100vh-150px)] max-w-lg items-center px-6 py-12">
