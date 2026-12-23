@@ -26,6 +26,7 @@ export function StorageSettings() {
   const [persisted, setPersisted] = useState(null);
   const [withAudio, setWithAudio] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [restoreStatus, setRestoreStatus] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const fileRef = useRef(null);
   const stats = useLiveQuery(async () => {
@@ -64,12 +65,18 @@ export function StorageSettings() {
 
   const importDb = async (file) => {
     setBusy(true);
+    setRestoreStatus({ kind: "loading", message: `Reading ${file.name}…` });
     try {
       const r = await restoreBackup(await file.text());
       const providerSettingsSkipped = r.settings ? replace(r.settings) : false;
-      toast.success(`Restored ${r.folders} folders, ${r.sessions} sessions, ${r.documents} documents and ${r.audio} media files`);
+      const message = `Restored ${r.folders} folders, ${r.sessions} sessions, ${r.documents} documents, ${r.messages} messages, ${r.templates} templates and ${r.audio} media files to this account.`;
+      const hasData = r.folders + r.sessions + r.documents + r.messages + r.templates + r.audio > 0;
+      setRestoreStatus({ kind: hasData ? "success" : "warning", message });
+      if (hasData) toast.success(message);
+      else toast.warning("The backup was read, but it contains no workspace records.");
       if (providerSettingsSkipped) toast.warning("Provider settings were not restored because the encrypted vault is locked. Unlock it first, then restore again.");
     } catch (e) {
+      setRestoreStatus({ kind: "error", message: `Restore failed: ${e.message}` });
       toast.error(e.message);
     } finally {
       setBusy(false);
@@ -111,7 +118,7 @@ export function StorageSettings() {
         </div>
       </Panel>
 
-      <Panel title="Local export & import" description="Export or restore your Sonexa data, including recordings, imported media, transcripts, documents, chats, templates and settings." testId="backup-panel">
+      <Panel title="Local export & import" description="Export or restore your Sonexa data, including recordings, imported media, transcripts, documents, chats, templates and settings. Restored data is added to the currently signed-in account." testId="backup-panel">
         <Row title="Include recordings and imported media" hint="Turn this on for a complete backup. Media makes the export file larger.">
           <Switch checked={withAudio} onCheckedChange={setWithAudio} data-testid="backup-include-audio-switch" />
         </Row>
@@ -120,11 +127,23 @@ export function StorageSettings() {
           <Button onClick={exportDb} disabled={busy} className="bg-indigo-600 hover:bg-indigo-500" data-testid="export-db-backup-btn">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}{withAudio ? "Export complete backup" : "Export backup without media"}
           </Button>
-          <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={busy} data-testid="import-db-backup-btn">
-            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Restore from backup file
+          <Button asChild variant="secondary" className={busy ? "pointer-events-none opacity-50" : ""} data-testid="import-db-backup-btn">
+            <label htmlFor="import-db-backup-input" aria-disabled={busy}>
+              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Restore from backup file
+            </label>
           </Button>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && importDb(e.target.files[0])} data-testid="import-db-backup-input" />
+          <input id="import-db-backup-input" ref={fileRef} type="file" accept="application/json,.json" className="sr-only" disabled={busy} onChange={(e) => e.target.files?.[0] && importDb(e.target.files[0])} data-testid="import-db-backup-input" />
         </div>
+        {restoreStatus && (
+          <p
+            role="status"
+            aria-live="polite"
+            className={`mt-3 text-sm ${restoreStatus.kind === "error" ? "text-rose-300" : restoreStatus.kind === "warning" ? "text-amber-200" : restoreStatus.kind === "success" ? "text-emerald-300" : "text-slate-400"}`}
+            data-testid="restore-status"
+          >
+            {restoreStatus.message}
+          </p>
+        )}
       </Panel>
 
       <Panel title="Danger zone" description="Erase every folder, session, recording and document from this browser. Your settings are kept." testId="danger-zone-panel" right={<Button variant="destructive" onClick={() => setConfirm(true)} data-testid="clear-all-data-btn"><Trash2 className="mr-2 h-4 w-4" />Erase local data</Button>} />
