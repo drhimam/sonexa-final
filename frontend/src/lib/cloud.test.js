@@ -2,6 +2,7 @@ import {
   GOOGLE_DRIVE_CONFIG,
   disconnectDrive,
   driveDownload,
+  driveDownloadIfExists,
   driveDownloadFile,
   driveUpload,
   getDriveToken,
@@ -9,6 +10,8 @@ import {
   googleDriveBackupScope,
   googleDriveClientId,
   stripProviderApiKeys,
+  oneDriveDownloadIfExists,
+  webdavDownloadIfExists,
 } from "./cloud";
 
 const response = (status, data = {}) => ({
@@ -82,6 +85,20 @@ test("creates a visible Drive backup without app-data query parameters or parent
   expect(global.fetch.mock.calls[1][1].body).toContain('"name":"sonexa-backup.json","mimeType":"application/json"');
   expect(global.fetch.mock.calls[1][1].body).not.toContain('"parents"');
   expect(localStorage.getItem(googleDriveBackupIdKey())).toBe("visible-file-id");
+});
+
+test("optional cloud downloads report a missing backup without hiding other errors", async () => {
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce(response(200, { files: [] }))
+    .mockResolvedValueOnce(response(404))
+    .mockResolvedValueOnce(response(404));
+
+  await expect(driveDownloadIfExists("access-token")).resolves.toBeNull();
+  await expect(oneDriveDownloadIfExists("access-token")).resolves.toBeNull();
+  await expect(webdavDownloadIfExists({ url: "https://cloud.example.com", username: "user", password: "pass", direct: true })).resolves.toBeNull();
+
+  global.fetch = jest.fn().mockResolvedValue(response(200, { files: [] }));
+  await expect(driveDownload("access-token")).rejects.toThrow("No Sonexa backup found");
 });
 
 test("opens the Google media picker without requiring a custom API key", async () => {

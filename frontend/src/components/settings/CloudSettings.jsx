@@ -9,7 +9,7 @@ import { useSettings } from "@/lib/settings";
 import { buildBackup } from "@/lib/backup";
 import { fmtDate } from "@/lib/format";
 import * as cloud from "@/lib/cloud";
-import { backupGoogleDrive, restoreCloudBackup, restoreGoogleDrive } from "@/lib/cloudBackup";
+import { backupGoogleDrive, mergeCloudBackupSnapshots, restoreCloudBackup, restoreGoogleDrive } from "@/lib/cloudBackup";
 import { Panel, Field, Row } from "./Panel";
 
 const Logo = ({ c, children }) => <div className={`flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-extrabold ${c}`}>{children}</div>;
@@ -109,7 +109,9 @@ export function CloudSettings() {
     },
     backup: async () => {
       const { token } = await cloud.oneDriveToken(c.onedrive.clientId.trim());
-      await cloud.oneDriveUpload(token, await backupJson());
+      const existing = await cloud.oneDriveDownloadIfExists(token);
+      const incoming = await backupJson();
+      await cloud.oneDriveUpload(token, mergeCloudBackupSnapshots(existing, incoming, c.includeProviderApiKeys));
       done("onedrive", "Backed up to OneDrive");
     },
     restore: async () => restored(await cloud.oneDriveDownload((await cloud.oneDriveToken(c.onedrive.clientId.trim())).token)),
@@ -123,7 +125,9 @@ export function CloudSettings() {
       toast.success("WebDAV connected");
     },
     backup: async () => {
-      await cloud.webdavUpload(c.webdav, await backupJson());
+      const existing = await cloud.webdavDownloadIfExists(c.webdav);
+      const incoming = await backupJson();
+      await cloud.webdavUpload(c.webdav, mergeCloudBackupSnapshots(existing, incoming, c.includeProviderApiKeys));
       done("webdav", "Backed up to WebDAV");
     },
     restore: async () => restored(await cloud.webdavDownload(c.webdav)),
@@ -131,7 +135,7 @@ export function CloudSettings() {
 
   return (
     <>
-      <Panel title="Cloud Integration Manager" description="Optional. Connection setup syncs with your Sonexa account across browsers. Google and Microsoft authorization may be requested on a new browser; WebDAV passwords and Google Picker API keys stay on this browser. Backups go directly to storage you own. Audio and saved provider API keys are excluded by default. Sonexa never receives your files." testId="cloud-manager-panel">
+      <Panel title="Cloud Integration Manager" description="Optional. Backups merge with existing cloud data, and restore adds records to your workspace without deleting unrelated records. Connection setup syncs with your Sonexa account across browsers. Google and Microsoft authorization may be requested on a new browser; WebDAV passwords and Google Picker API keys stay on this browser. Backups go directly to storage you own. Audio and saved provider API keys are excluded by default. Sonexa never receives your files." testId="cloud-manager-panel">
         <Row title="Include audio in cloud backups" hint="Off keeps backups small (transcripts, docs, chats only).">
           <Switch checked={c.includeAudio} onCheckedChange={(v) => update("cloud", { includeAudio: v })} data-testid="cloud-include-audio-switch" />
         </Row>

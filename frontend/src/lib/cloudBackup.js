@@ -1,11 +1,17 @@
-import { buildBackup, restoreBackup } from "./backup";
+import { buildBackup, mergeBackupSnapshots, restoreBackup } from "./backup";
 import * as cloud from "./cloud";
+
+export function mergeCloudBackupSnapshots(existing, incoming, includeProviderApiKeys) {
+  const merged = mergeBackupSnapshots(existing, incoming);
+  return includeProviderApiKeys ? merged : cloud.stripProviderApiKeys(merged);
+}
 
 export async function backupGoogleDrive(settings) {
   const { cloud: config } = settings;
   const token = await cloud.getDriveToken(config.gdrive.clientId, cloud.googleDriveBackupScope());
   const backup = await buildBackup({ includeAudio: config.includeAudio, settings });
-  const upload = config.includeProviderApiKeys ? backup : cloud.stripProviderApiKeys(backup);
+  const existing = await cloud.driveDownloadIfExists(token);
+  const upload = mergeCloudBackupSnapshots(existing, backup, config.includeProviderApiKeys);
   await cloud.driveUpload(token, upload);
   return new Date().toISOString();
 }

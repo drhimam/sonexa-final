@@ -1,5 +1,14 @@
 import { db, now } from "./db";
 
+const BACKUP_COLLECTIONS = {
+  folders: "id",
+  sessions: "id",
+  documents: "id",
+  messages: "id",
+  templates: "id",
+  audio: "sessionId",
+};
+
 const toDataUrl = (blob) =>
   new Promise((res, rej) => {
     const fr = new FileReader();
@@ -7,6 +16,54 @@ const toDataUrl = (blob) =>
     fr.onerror = rej;
     fr.readAsDataURL(blob);
   });
+
+function parseBackup(text) {
+  let backup;
+  try {
+    backup = JSON.parse(text);
+  } catch {
+    throw new Error("This file is not a valid Sonexa backup (invalid JSON).");
+  }
+  if (!backup || backup.app !== "sonexa") throw new Error("This is not a Sonexa backup file");
+  return backup;
+}
+
+function recordTimestamp(record) {
+  const timestamp = Date.parse(record.updatedAt || record.createdAt || "");
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+function mergeRecords(existing = [], incoming = [], key) {
+  const records = new Map(existing.map((record) => [record[key], record]));
+  incoming.forEach((record) => {
+    const id = record[key];
+    const previous = records.get(id);
+    if (!previous || recordTimestamp(record) >= recordTimestamp(previous)) records.set(id, record);
+  });
+  return [...records.values()];
+}
+
+export function mergeBackupSnapshots(existingText, incomingText) {
+  const incoming = parseBackup(incomingText);
+  if (existingText === null || existingText === undefined) return JSON.stringify(incoming);
+
+  const existing = parseBackup(existingText);
+  const merged = { ...existing, ...incoming };
+  Object.entries(BACKUP_COLLECTIONS).forEach(([collection, key]) => {
+    merged[collection] = mergeRecords(existing[collection], incoming[collection], key);
+  });
+  merged.settings = { ...(existing.settings || {}), ...(incoming.settings || {}) };
+  ["transcription", "youtube", "chat"].forEach((provider) => {
+    if (existing.settings?.[provider] || incoming.settings?.[provider]) {
+      merged.settings[provider] = {
+        ...(existing.settings?.[provider] || {}),
+        ...(incoming.settings?.[provider] || {}),
+      };
+    }
+  });
+  merged.includeAudio = Boolean(existing.includeAudio || incoming.includeAudio || merged.audio.length);
+  return JSON.stringify(merged);
+}
 
 export async function buildBackup({ includeAudio = true, settings } = {}) {
   const [folders, sessions, documents, messages, templates] = await Promise.all(
@@ -20,17 +77,14 @@ export async function buildBackup({ includeAudio = true, settings } = {}) {
 }
 
 export async function restoreBackup(text) {
-  let d;
-  try {
-    d = JSON.parse(text);
-  } catch {
-    throw new Error("This file is not a valid Sonexa backup (invalid JSON).");
-  }
-  if (!d || d.app !== "sonexa") throw new Error("This is not a Sonexa backup file");
-  const existing = Object.fromEntries((await db.folders.toArray()).map((f) => [f.name, f.id]));
+  const d = parseBackup(text);
+  const existingData = Object.fromEntries(
+    await Promise.all(Object.keys(BACKUP_COLLECTIONS).map(async (collection) => [collection, await db[collection].toArray()]))
+  );
+  const existingFolders = Object.fromEntries(existingData.folders.map((folder) => [folder.name, folder.id]));
   const remap = {};
   const folders = (d.folders || []).filter((f) => {
-    const id = existing[f.name];
+    const id = existingFolders[f.name];
     if (id && id !== f.id) remap[f.id] = id;
     return !id || id === f.id;
   });
@@ -41,13 +95,19 @@ export async function restoreBackup(text) {
   const audio = await Promise.all(
     (d.audio || []).map(async (a) => ({ sessionId: a.sessionId, mime: a.mime, name: a.name, size: a.size, peaks: a.peaks, blob: await (await fetch(a.data)).blob() }))
   );
+  const records = Object.fromEntries(
+    Object.entries(BACKUP_COLLECTIONS).map(([collection, key]) => [
+      collection,
+      mergeRecords(existingData[collection], collection === "audio" ? audio : d[collection] || [], key),
+    ])
+  );
   await db.transaction("rw", db.folders, db.sessions, db.documents, db.messages, db.templates, db.audio, async () => {
-    await db.folders.bulkPut(d.folders || []);
-    await db.sessions.bulkPut(d.sessions || []);
-    await db.documents.bulkPut(d.documents || []);
-    await db.messages.bulkPut(d.messages || []);
-    await db.templates.bulkPut(d.templates || []);
-    if (audio.length) await db.audio.bulkPut(audio);
+    await db.folders.bulkPut(records.folders);
+    await db.sessions.bulkPut(records.sessions);
+    await db.documents.bulkPut(records.documents);
+    await db.messages.bulkPut(records.messages);
+    await db.templates.bulkPut(records.templates);
+    if (records.audio.length) await db.audio.bulkPut(records.audio);
   });
   return {
     folders: d.folders?.length || 0,

@@ -12,7 +12,7 @@ jest.mock("./db", () => ({
 }));
 
 import { db } from "./db";
-import { buildBackup, restoreBackup } from "./backup";
+import { buildBackup, mergeBackupSnapshots, restoreBackup } from "./backup";
 
 const tables = ["folders", "sessions", "documents", "messages", "templates", "audio"];
 
@@ -64,6 +64,56 @@ test("restores database records, media, and saved settings", async () => {
   } finally {
     global.fetch = previousFetch;
   }
+});
+
+test("merges backup snapshots without dropping older records or replacing newer versions", () => {
+  const previous = {
+    app: "sonexa",
+    version: 1,
+    sessions: [
+      { id: "keep", title: "Earlier session", updatedAt: "2026-12-21T00:00:00.000Z" },
+      { id: "update", title: "Newer saved version", updatedAt: "2026-12-22T00:00:00.000Z" },
+    ],
+  };
+  const incoming = {
+    app: "sonexa",
+    version: 1,
+    sessions: [
+      { id: "update", title: "Older local version", updatedAt: "2026-12-20T00:00:00.000Z" },
+      { id: "add", title: "New session", updatedAt: "2026-12-23T00:00:00.000Z" },
+    ],
+  };
+
+  const merged = JSON.parse(mergeBackupSnapshots(JSON.stringify(previous), JSON.stringify(incoming)));
+
+  expect(merged.sessions).toEqual([
+    previous.sessions[0],
+    previous.sessions[1],
+    incoming.sessions[1],
+  ]);
+});
+
+test("restore merges into local data and does not replace a newer local record", async () => {
+  db.sessions.toArray.mockResolvedValue([
+    { id: "session-1", title: "Newer local session", updatedAt: "2026-12-23T00:00:00.000Z" },
+    { id: "session-local-only", title: "Unrelated local session", updatedAt: "2026-12-19T00:00:00.000Z" },
+  ]);
+  const backup = {
+    app: "sonexa",
+    version: 1,
+    sessions: [
+      { id: "session-1", title: "Older backup session", updatedAt: "2026-12-22T00:00:00.000Z" },
+      { id: "session-2", title: "Session from backup", updatedAt: "2026-12-21T00:00:00.000Z" },
+    ],
+  };
+
+  await restoreBackup(JSON.stringify(backup));
+
+  expect(db.sessions.bulkPut).toHaveBeenCalledWith([
+    { id: "session-1", title: "Newer local session", updatedAt: "2026-12-23T00:00:00.000Z" },
+    { id: "session-local-only", title: "Unrelated local session", updatedAt: "2026-12-19T00:00:00.000Z" },
+    backup.sessions[1],
+  ]);
 });
 
 test("rejects malformed backup JSON with a useful error", async () => {

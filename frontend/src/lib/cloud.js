@@ -211,12 +211,12 @@ export async function driveUpload(token, json) {
   return fileId;
 }
 
-export async function driveDownload(token) {
+export async function driveDownloadIfExists(token) {
   const cacheKey = googleDriveBackupIdKey();
   let fileId = localStorage.getItem(cacheKey);
   if (!fileId) {
     const existing = await findDriveFile(token);
-    if (!existing) throw new Error("No Sonexa backup found in Google Drive yet");
+    if (!existing) return null;
     fileId = existing.id;
     localStorage.setItem(cacheKey, fileId);
   }
@@ -226,10 +226,16 @@ export async function driveDownload(token) {
     if (e.status !== 404) throw e;
     localStorage.removeItem(cacheKey);
     const existing = await findDriveFile(token);
-    if (!existing) throw new Error("No Sonexa backup found in Google Drive yet");
+    if (!existing) return null;
     localStorage.setItem(cacheKey, existing.id);
     return (await gfetch(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(existing.id)}?alt=media`)).text();
   }
+}
+
+export async function driveDownload(token) {
+  const backup = await driveDownloadIfExists(token);
+  if (!backup) throw new Error("No Sonexa backup found in Google Drive yet");
+  return backup;
 }
 
 /* ---------- Microsoft OneDrive (MSAL popup, app folder) ---------- */
@@ -294,12 +300,20 @@ export async function oneDriveUpload(token, json) {
   if (!r.ok) throw new Error(`OneDrive ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
 
-export async function oneDriveDownload(token) {
+export async function oneDriveDownloadIfExists(token) {
   const meta = await fetch(`${GRAPH}/${BACKUP}`, { headers: { Authorization: `Bearer ${token}` } });
-  if (meta.status === 404) throw new Error("No Sonexa backup found in OneDrive yet");
+  if (meta.status === 404) return null;
   if (!meta.ok) throw new Error(`OneDrive ${meta.status}`);
   const url = (await meta.json())["@microsoft.graph.downloadUrl"];
-  return (await fetch(url)).text();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`OneDrive download failed (${response.status})`);
+  return response.text();
+}
+
+export async function oneDriveDownload(token) {
+  const backup = await oneDriveDownloadIfExists(token);
+  if (!backup) throw new Error("No Sonexa backup found in OneDrive yet");
+  return backup;
 }
 
 /* ---------- WebDAV (via stateless relay, or direct) ---------- */
@@ -326,9 +340,15 @@ export async function webdavUpload(cfg, json) {
   if (!r.ok) throw new Error(`WebDAV upload failed (${r.status})`);
 }
 
-export async function webdavDownload(cfg) {
+export async function webdavDownloadIfExists(cfg) {
   const r = await dav(cfg, "GET", `/Sonexa/${BACKUP}`);
-  if (r.status === 404) throw new Error("No Sonexa backup found on this WebDAV server yet");
+  if (r.status === 404) return null;
   if (!r.ok) throw new Error(`WebDAV download failed (${r.status})`);
   return r.text();
+}
+
+export async function webdavDownload(cfg) {
+  const backup = await webdavDownloadIfExists(cfg);
+  if (!backup) throw new Error("No Sonexa backup found on this WebDAV server yet");
+  return backup;
 }

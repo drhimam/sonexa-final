@@ -1,9 +1,14 @@
-import { buildBackup, restoreBackup } from "./backup";
-import { driveDownload, driveUpload, getDriveToken, googleDriveBackupScope, stripProviderApiKeys } from "./cloud";
-import { backupGoogleDrive, restoreGoogleDrive } from "./cloudBackup";
+import { buildBackup, mergeBackupSnapshots, restoreBackup } from "./backup";
+import { driveDownload, driveDownloadIfExists, driveUpload, getDriveToken, googleDriveBackupScope, stripProviderApiKeys } from "./cloud";
+import { backupGoogleDrive, mergeCloudBackupSnapshots, restoreGoogleDrive } from "./cloudBackup";
 
-jest.mock("./backup", () => ({ buildBackup: jest.fn(), restoreBackup: jest.fn() }));
+jest.mock("./backup", () => ({
+  buildBackup: jest.fn(),
+  mergeBackupSnapshots: jest.fn(),
+  restoreBackup: jest.fn(),
+}));
 jest.mock("./cloud", () => ({
+  driveDownloadIfExists: jest.fn(),
   driveUpload: jest.fn(),
   driveDownload: jest.fn(),
   getDriveToken: jest.fn(),
@@ -15,6 +20,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   googleDriveBackupScope.mockReturnValue("drive.file");
   stripProviderApiKeys.mockReturnValue("redacted-backup");
+  mergeBackupSnapshots.mockReturnValue("merged-backup");
+  driveDownloadIfExists.mockResolvedValue("previous-backup");
   buildBackup.mockResolvedValue("backup-with-provider-keys");
   driveDownload.mockResolvedValue("drive-backup");
   getDriveToken.mockResolvedValue("drive-token");
@@ -34,7 +41,9 @@ test("Google Drive quick backup strips provider keys by default", async () => {
 
   expect(getDriveToken).toHaveBeenCalledWith("", "drive.file");
   expect(buildBackup).toHaveBeenCalledWith({ includeAudio: false, settings });
-  expect(stripProviderApiKeys).toHaveBeenCalledWith("backup-with-provider-keys");
+  expect(driveDownloadIfExists).toHaveBeenCalledWith("drive-token");
+  expect(mergeBackupSnapshots).toHaveBeenCalledWith("previous-backup", "backup-with-provider-keys");
+  expect(stripProviderApiKeys).toHaveBeenCalledWith("merged-backup");
   expect(driveUpload).toHaveBeenCalledWith("drive-token", "redacted-backup");
 });
 
@@ -49,8 +58,19 @@ test("Google Drive quick backup includes provider keys only when enabled", async
 
   await backupGoogleDrive(settings);
 
+  expect(mergeBackupSnapshots).toHaveBeenCalledWith("previous-backup", "backup-with-provider-keys");
   expect(stripProviderApiKeys).not.toHaveBeenCalled();
-  expect(driveUpload).toHaveBeenCalledWith("drive-token", "backup-with-provider-keys");
+  expect(driveUpload).toHaveBeenCalledWith("drive-token", "merged-backup");
+});
+
+test("merges cloud snapshots and strips keys after merging unless explicitly enabled", () => {
+  expect(mergeCloudBackupSnapshots("old", "new", false)).toBe("redacted-backup");
+  expect(mergeBackupSnapshots).toHaveBeenCalledWith("old", "new");
+  expect(stripProviderApiKeys).toHaveBeenCalledWith("merged-backup");
+
+  stripProviderApiKeys.mockClear();
+  expect(mergeCloudBackupSnapshots("old", "new", true)).toBe("merged-backup");
+  expect(stripProviderApiKeys).not.toHaveBeenCalled();
 });
 
 test("Google Drive restore applies backup data and preserves omitted provider keys", async () => {
