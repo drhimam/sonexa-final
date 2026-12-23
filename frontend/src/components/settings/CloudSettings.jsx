@@ -9,6 +9,7 @@ import { useSettings } from "@/lib/settings";
 import { buildBackup, restoreBackup } from "@/lib/backup";
 import { fmtDate } from "@/lib/format";
 import * as cloud from "@/lib/cloud";
+import { backupGoogleDrive } from "@/lib/cloudBackup";
 import { Panel, Field, Row } from "./Panel";
 
 const Logo = ({ c, children }) => <div className={`flex h-10 w-10 items-center justify-center rounded-lg font-display text-sm font-extrabold ${c}`}>{children}</div>;
@@ -101,9 +102,9 @@ export function CloudSettings() {
       toast.success("Google Drive connected");
     },
     backup: async () => {
-      const t = await cloud.getDriveToken(c.gdrive.clientId, cloud.googleDriveBackupScope());
-      await cloud.driveUpload(t, await backupJson());
-      done("gdrive", "Backed up to Google Drive");
+      const lastSync = await backupGoogleDrive(settings);
+      update("cloud.gdrive", { lastSync });
+      toast.success("Backed up to Google Drive");
     },
     restore: async () => restored(await cloud.driveDownload(await cloud.getDriveToken(c.gdrive.clientId, cloud.googleDriveBackupScope()))),
   };

@@ -4,6 +4,7 @@ import { Sidebar } from "./Sidebar";
 import { NewSessionProvider, useNewSession } from "@/components/session/NewSessionContext";
 import { SearchProvider } from "@/components/search/SearchContext";
 import { useSettings } from "@/lib/settings";
+import { QuickAccessBar } from "./QuickAccessBar";
 
 const isTyping = (e) => ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) || e.target.isContentEditable;
 
@@ -40,9 +41,12 @@ export default function AppShell() {
       <Shortcuts />
       <div className="grain relative flex h-screen overflow-hidden bg-[#0B0D12] text-slate-200">
         <Sidebar />
-        <main className="relative z-10 flex-1 overflow-y-auto scroll-thin" data-testid="main-content">
-          <Outlet />
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <QuickAccessBar />
+          <main className="relative z-10 min-h-0 flex-1 overflow-y-auto scroll-thin" data-testid="main-content">
+            <Outlet />
+          </main>
+        </div>
       </div>
       </SearchProvider>
     </NewSessionProvider>

@@ -4,6 +4,8 @@ Sonexa is a local-first transcription workspace. It records or imports audio, or
 
 Live site: <https://sonexa.app/>
 
+The workspace quick-access bar opens cloud, local-storage, and AI/transcription setup in dialogs. Its Google Drive shortcut opens setup until connected, then starts a backup; the desktop install shortcut is a placeholder for future install support.
+
 ## Project layout
 
 - `frontend/` — React single-page application.
