@@ -140,7 +140,7 @@ export function CloudSettings() {
 
   return (
     <>
-      <Panel title="Cloud Integration Manager" description="Optional. Backups go directly to storage you own. Audio and saved provider API keys are excluded by default. Sonexa never receives your files." testId="cloud-manager-panel">
+      <Panel title="Cloud Integration Manager" description="Optional. Connection setup syncs with your Sonexa account across browsers. Google and Microsoft authorization may be requested on a new browser; WebDAV passwords and Google Picker API keys stay on this browser. Backups go directly to storage you own. Audio and saved provider API keys are excluded by default. Sonexa never receives your files." testId="cloud-manager-panel">
         <Row title="Include audio in cloud backups" hint="Off keeps backups small (transcripts, docs, chats only).">
           <Switch checked={c.includeAudio} onCheckedChange={(v) => update("cloud", { includeAudio: v })} data-testid="cloud-include-audio-switch" />
         </Row>

@@ -18,7 +18,7 @@ test("local settings persistence omits provider settings while preserving ordina
   expect(payload.prefs.autoGenerate).toBe(true);
 });
 
-test("account settings sync portable preferences and profile fields only", () => {
+test("account settings sync portable preferences and profile fields", () => {
   const snapshot = accountSettingsSnapshot({
     prefs: {
       theme: "abyss",
@@ -41,6 +41,51 @@ test("account settings sync portable preferences and profile fields only", () =>
   expect(snapshot.profile).not.toHaveProperty("email");
 });
 
+test("account sync persists cloud setup without syncing secrets or browser-local authorization", () => {
+  const snapshot = accountSettingsSnapshot({
+    cloud: {
+      includeAudio: true,
+      includeProviderApiKeys: false,
+      gdrive: {
+        enabled: true,
+        clientId: " google-client ",
+        apiKey: "picker-key",
+        lastSync: "2026-12-22T12:00:00.000Z",
+      },
+      onedrive: {
+        enabled: true,
+        clientId: "onedrive-client",
+        account: "user@example.com",
+        lastSync: null,
+      },
+      webdav: {
+        enabled: true,
+        url: "https://cloud.example.com/dav",
+        username: "webdav-user",
+        password: "webdav-secret",
+        direct: true,
+        lastSync: null,
+      },
+    },
+  });
+
+  expect(snapshot.cloud.gdrive).toEqual({
+    enabled: true,
+    clientId: "google-client",
+    lastSync: "2026-12-22T12:00:00.000Z",
+  });
+  expect(snapshot.cloud.onedrive.enabled).toBe(true);
+  expect(snapshot.cloud.webdav).toEqual({
+    url: "https://cloud.example.com/dav",
+    username: "webdav-user",
+    direct: true,
+    lastSync: null,
+  });
+  expect(JSON.stringify(snapshot)).not.toContain("picker-key");
+  expect(JSON.stringify(snapshot)).not.toContain("webdav-secret");
+  expect(snapshot.cloud.webdav).not.toHaveProperty("enabled");
+});
+
 test("initial account sync does not copy another account's local settings", () => {
   const current = {
     prefs: { theme: "abyss", defaultFolderId: "local-folder-id" },
@@ -55,4 +100,5 @@ test("initial account sync does not copy another account's local settings", () =
   expect(differentAccount.prefs.defaultFolderId).toBe("local-folder-id");
   expect(differentAccount.profile.name).toBe("");
   expect(differentAccount.profile.email).toBe("b@example.com");
+  expect(differentAccount.cloud.gdrive.enabled).toBe(false);
 });

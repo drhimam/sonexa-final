@@ -486,12 +486,13 @@ async function readAccountSettings(request, env) {
   const user = await getUserBySession(request, env);
   if (!user) return error("Sign in to continue.", 401, "not_signed_in");
   const row = await env.DB.prepare(
-    "SELECT preferences_json, profile_json FROM account_settings WHERE user_id = ?",
+    "SELECT preferences_json, profile_json, cloud_json FROM account_settings WHERE user_id = ?",
   ).bind(user.id).first();
   return json({
     settings: row ? {
       preferences: JSON.parse(row.preferences_json),
       profile: { ...JSON.parse(row.profile_json), email: user.email },
+      cloud: JSON.parse(row.cloud_json || "{}"),
     } : null,
     user: { id: user.id, name: user.display_name, email: user.email },
   });
@@ -503,6 +504,7 @@ async function writeAccountSettings(request, env) {
   const body = await readBody(request);
   const preferences = body?.preferences;
   const profile = body?.profile;
+  const cloud = body?.cloud;
   const validTheme = ["dark", "light", "abyss"].includes(preferences?.theme);
   const validPlaybackRate = [0.75, 1, 1.25, 1.5, 2].includes(preferences?.playbackRate);
   if (
@@ -528,6 +530,25 @@ async function writeAccountSettings(request, env) {
   ) {
     return error("The account profile is invalid.");
   }
+  const validCloudTimestamp = (value) =>
+    value === null || (typeof value === "string" && value.length <= 50 && Number.isFinite(Date.parse(value)));
+  const validCloudProvider = (value, fields) =>
+    value && typeof value === "object" && !Array.isArray(value) &&
+    fields.every(([field, type, maximum]) =>
+      type === "boolean" ? typeof value[field] === "boolean" :
+        value[field] === null ? type === "timestamp" :
+          type === "timestamp" ? validCloudTimestamp(value[field]) :
+            typeof value[field] === "string" && value[field].length <= maximum);
+  if (cloud !== undefined && (
+    !cloud || typeof cloud !== "object" || Array.isArray(cloud) ||
+    typeof cloud.includeAudio !== "boolean" ||
+    typeof cloud.includeProviderApiKeys !== "boolean" ||
+    !validCloudProvider(cloud.gdrive, [["enabled", "boolean"], ["clientId", "string", 512], ["lastSync", "timestamp"]]) ||
+    !validCloudProvider(cloud.onedrive, [["enabled", "boolean"], ["clientId", "string", 128], ["account", "string", 254], ["lastSync", "timestamp"]]) ||
+    !validCloudProvider(cloud.webdav, [["url", "string", 2048], ["username", "string", 254], ["direct", "boolean"], ["lastSync", "timestamp"]])
+  )) {
+    return error("The cloud storage settings are invalid.");
+  }
   const savedPreferences = {
     autoTranscribe: preferences.autoTranscribe,
     autoGenerate: preferences.autoGenerate,
@@ -545,15 +566,44 @@ async function writeAccountSettings(request, env) {
     timezone: profile.timezone.trim(),
   };
   const now = Date.now();
+  const savedCloud = cloud === undefined ? null : {
+    includeAudio: cloud.includeAudio,
+    includeProviderApiKeys: cloud.includeProviderApiKeys,
+    gdrive: {
+      enabled: cloud.gdrive.enabled,
+      clientId: cloud.gdrive.clientId.trim(),
+      lastSync: cloud.gdrive.lastSync,
+    },
+    onedrive: {
+      enabled: cloud.onedrive.enabled,
+      clientId: cloud.onedrive.clientId.trim(),
+      account: cloud.onedrive.account.trim(),
+      lastSync: cloud.onedrive.lastSync,
+    },
+    webdav: {
+      url: cloud.webdav.url.trim(),
+      username: cloud.webdav.username.trim(),
+      direct: cloud.webdav.direct,
+      lastSync: cloud.webdav.lastSync,
+    },
+  };
   await env.DB.prepare(
-    "INSERT INTO account_settings (user_id, preferences_json, profile_json, updated_at) VALUES (?, ?, ?, ?) " +
+    "INSERT INTO account_settings (user_id, preferences_json, profile_json, cloud_json, updated_at) VALUES (?, ?, ?, ?, ?) " +
     "ON CONFLICT(user_id) DO UPDATE SET preferences_json = excluded.preferences_json, " +
-    "profile_json = excluded.profile_json, updated_at = excluded.updated_at",
-  ).bind(user.id, JSON.stringify(savedPreferences), JSON.stringify(savedProfile), now).run();
+    "profile_json = excluded.profile_json, cloud_json = COALESCE(?, account_settings.cloud_json), updated_at = excluded.updated_at",
+  ).bind(
+    user.id,
+    JSON.stringify(savedPreferences),
+    JSON.stringify(savedProfile),
+    JSON.stringify(savedCloud || {}),
+    now,
+    savedCloud ? JSON.stringify(savedCloud) : null,
+  ).run();
   return json({
     settings: {
       preferences: savedPreferences,
       profile: { ...savedProfile, email: user.email },
+      cloud: savedCloud || {},
     },
   });
 }

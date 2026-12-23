@@ -38,6 +38,8 @@ export const DEFAULTS = {
 const isObj = (value) => value && typeof value === "object" && !Array.isArray(value);
 const ACCOUNT_THEMES = ["dark", "light", "abyss"];
 const ACCOUNT_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2];
+const accountCloudTimestamp = (value) =>
+  typeof value === "string" && Number.isFinite(Date.parse(value)) ? value.slice(0, 50) : null;
 const merge = (base, value) => {
   const result = { ...base };
   for (const key in value || {}) {
@@ -45,6 +47,12 @@ const merge = (base, value) => {
   }
   return result;
 };
+const defaultCloudSettings = () => ({
+  ...DEFAULTS.cloud,
+  gdrive: { ...DEFAULTS.cloud.gdrive },
+  onedrive: { ...DEFAULTS.cloud.onedrive },
+  webdav: { ...DEFAULTS.cloud.webdav },
+});
 
 function providerSettingsFrom(value) {
   return Object.fromEntries(PROVIDER_KEYS.map((key) => [
@@ -60,6 +68,10 @@ function hasProviderSettings(value) {
 export function accountSettingsSnapshot(settings) {
   const prefs = merge(DEFAULTS.prefs, settings.prefs || {});
   const profile = settings.profile || {};
+  const cloud = settings.cloud || {};
+  const gdrive = cloud.gdrive || {};
+  const onedrive = cloud.onedrive || {};
+  const webdav = cloud.webdav || {};
   return {
     preferences: {
       autoTranscribe: prefs.autoTranscribe === true,
@@ -77,6 +89,27 @@ export function accountSettingsSnapshot(settings) {
       role: typeof profile.role === "string" ? profile.role.trim().slice(0, 120) : "",
       timezone: typeof profile.timezone === "string" ? profile.timezone.trim().slice(0, 100) : "",
     },
+    cloud: {
+      includeAudio: cloud.includeAudio === true,
+      includeProviderApiKeys: cloud.includeProviderApiKeys === true,
+      gdrive: {
+        enabled: gdrive.enabled === true,
+        clientId: typeof gdrive.clientId === "string" ? gdrive.clientId.trim().slice(0, 512) : "",
+        lastSync: accountCloudTimestamp(gdrive.lastSync),
+      },
+      onedrive: {
+        enabled: onedrive.enabled === true,
+        clientId: typeof onedrive.clientId === "string" ? onedrive.clientId.trim().slice(0, 128) : "",
+        account: typeof onedrive.account === "string" ? onedrive.account.trim().slice(0, 254) : "",
+        lastSync: accountCloudTimestamp(onedrive.lastSync),
+      },
+      webdav: {
+        url: typeof webdav.url === "string" ? webdav.url.trim().slice(0, 2048) : "",
+        username: typeof webdav.username === "string" ? webdav.username.trim().slice(0, 254) : "",
+        direct: webdav.direct === true,
+        lastSync: accountCloudTimestamp(webdav.lastSync),
+      },
+    },
   };
 }
 
@@ -84,6 +117,7 @@ export function initialAccountSettings(current, storedOwnerId, accountId, email)
   const source = !storedOwnerId || storedOwnerId === accountId ? current : {
     ...current,
     prefs: { ...DEFAULTS.prefs, defaultFolderId: current.prefs.defaultFolderId },
+    cloud: defaultCloudSettings(),
     profile: { ...DEFAULTS.profile, email },
   };
   return { ...source, profile: { ...source.profile, email } };
@@ -192,6 +226,7 @@ export function SettingsProvider({ children }) {
       const reset = {
         ...current,
         prefs: { ...DEFAULTS.prefs, defaultFolderId: current.prefs.defaultFolderId },
+        cloud: defaultCloudSettings(),
         profile: { ...DEFAULTS.profile, email: user.email },
       };
       settingsRef.current = reset;
@@ -213,6 +248,13 @@ export function SettingsProvider({ children }) {
         const next = {
           ...current,
           prefs: { ...current.prefs, ...saved.preferences },
+          cloud: {
+            ...current.cloud,
+            ...saved.cloud,
+            gdrive: { ...current.cloud.gdrive, ...saved.cloud?.gdrive },
+            onedrive: { ...current.cloud.onedrive, ...saved.cloud?.onedrive },
+            webdav: { ...current.cloud.webdav, ...saved.cloud?.webdav },
+          },
           profile: { ...current.profile, ...saved.profile, email: user.email },
         };
         settingsRef.current = next;
