@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Copy, Download, Pencil, Check, Trash2, Maximize2, Minimize2, Share2 } from "lucide-react";
+import { Copy, Download, Pencil, Check, Trash2, Maximize2, Minimize2, Share2, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -10,7 +10,7 @@ import { db, now } from "@/lib/db";
 import { fmtDate, downloadFile, markdownToText, slug } from "@/lib/format";
 import { buildDocumentPrintHtml } from "@/lib/print";
 
-export function DocViewer({ doc, onDeleted }) {
+export function DocViewer({ doc, onDeleted, onBack, backLabel = "Back to documents" }) {
   const [editing, setEditing] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [draft, setDraft] = useState(doc.content);
@@ -76,6 +76,19 @@ export function DocViewer({ doc, onDeleted }) {
     <div className={focusMode ? "fixed inset-0 z-[9999] overflow-y-auto bg-[#0B0D12] p-3 sm:p-8" : ""} data-testid="doc-focus-shell">
       <div className={`rounded-lg border border-[#1f2433] bg-[#0B0D12] ${focusMode ? "mx-auto min-h-full max-w-5xl" : ""}`} data-testid="doc-viewer">
         <div className="flex flex-wrap items-center gap-1 border-b border-[#1f2433] px-3 py-2.5 sm:flex-nowrap sm:gap-2 sm:px-4" data-testid="doc-viewer-toolbar">
+          {onBack && (
+            <Button
+              variant="ghost"
+              className="h-8 shrink-0 gap-1 px-2 text-xs"
+              onClick={onBack}
+              aria-label={backLabel}
+              title={backLabel}
+              data-testid="doc-viewer-back-btn"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              <span>{backLabel}</span>
+            </Button>
+          )}
           <div className="min-w-0 basis-full flex-1 sm:basis-auto">
             <div className="truncate text-sm font-semibold text-white" data-testid="doc-viewer-title">{doc.title}</div>
             <div className="font-mono text-[10px] text-slate-500">{doc.templateName} · {fmtDate(doc.updatedAt || doc.createdAt)}</div>

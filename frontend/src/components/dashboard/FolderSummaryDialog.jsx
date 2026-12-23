@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Layers, Loader2, Sparkles, ChevronLeft } from "lucide-react";
+import { Layers, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -140,8 +140,7 @@ export function FolderSummaryDialog({ folder, open, onOpenChange }) {
           <TabsContent value="saved">
             {viewDoc ? (
               <div className="space-y-3">
-                <button onClick={() => setViewId(null)} className="flex items-center gap-1 text-xs text-slate-400 hover:text-white" data-testid="folder-summary-back-btn"><ChevronLeft className="h-3.5 w-3.5" />All folder documents</button>
-                <DocViewer key={viewDoc.id} doc={viewDoc} onDeleted={() => setViewId(null)} />
+                <DocViewer key={viewDoc.id} doc={viewDoc} onBack={() => setViewId(null)} backLabel="Back to folder documents" onDeleted={() => setViewId(null)} />
               </div>
             ) : (
               <div className="space-y-1.5" data-testid="folder-summary-saved-list">
