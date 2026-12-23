@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40" viewBox="0 0 160 40" role="img" aria-labelledby="title">
+  <title id="title">Sonexa.app</title>
+  <g transform="translate(2 8)" fill="none" stroke="#818cf8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M2 10v3"/>
+    <path d="M6 6v11"/>
+    <path d="M10 3v18"/>
+    <path d="M14 8v7"/>
+    <path d="M18 5v13"/>
+    <path d="M22 10v3"/>
+  </g>
+  <text x="34" y="27" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="-0.8">
+    <tspan fill="#f8fafc">sonexa</tspan><tspan fill="#818cf8">.app</tspan>
+  </text>
+</svg>
