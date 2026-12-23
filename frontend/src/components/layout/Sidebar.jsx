@@ -12,6 +12,7 @@ import { db } from "@/lib/db";
 import { fmtTime } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/AuthContext";
+import { BrandMark } from "./BrandLogo";
 
 function MobileSessionsDrawer() {
   const [open, setOpen] = useState(false);
@@ -159,8 +160,10 @@ export function Sidebar({ onOpenSettings }) {
         data-testid="nav-dashboard"
         className="mb-7 flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
-        <img src={`${process.env.PUBLIC_URL}/favicon.svg?v=2`} alt="" className="h-8 w-8 lg:hidden" />
-        <img src={`${process.env.PUBLIC_URL}/sonexa-logo.png`} alt="Sonexa.app" className="hidden h-[72px] w-auto max-w-full lg:block" />
+        <BrandMark />
+        <span className="hidden font-display text-lg font-extrabold tracking-tight text-white lg:inline">
+          sonexa<span className="text-indigo-400">.app</span>
+        </span>
       </NavLink>
 
       <button
