@@ -21,6 +21,7 @@ import { ProvidersSettings } from "@/components/settings/ProvidersSettings";
 import { StorageSettings } from "@/components/settings/StorageSettings";
 import { useSettings } from "@/lib/settings";
 import { backupGoogleDrive } from "@/lib/cloudBackup";
+import { clearInstallPrompt, getInstallPrompt, subscribeToInstallPrompt } from "@/lib/pwa";
 
 const SETUP_PANELS = {
   cloud: {
@@ -70,10 +71,26 @@ export function QuickAccessBar() {
   const { settings, update } = useSettings();
   const [activePanel, setActivePanel] = useState("");
   const [driveStatus, setDriveStatus] = useState("idle");
+  const [installPrompt, setInstallPrompt] = useState(() => getInstallPrompt());
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(() => (
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches)
+    || window.navigator.standalone === true
+  ));
   const statusTimer = useRef(null);
   const selectedTheme = THEMES.find((theme) => theme.id === settings.prefs.theme) || THEMES[0];
 
   useEffect(() => () => clearTimeout(statusTimer.current), []);
+  useEffect(() => subscribeToInstallPrompt(setInstallPrompt), []);
+  useEffect(() => {
+    const onInstalled = () => {
+      setIsInstalled(true);
+      setInstallHelpOpen(false);
+      toast.success("Sonexa was installed");
+    };
+    window.addEventListener("appinstalled", onInstalled);
+    return () => window.removeEventListener("appinstalled", onInstalled);
+  }, []);
 
   const backupOrSetupDrive = async () => {
     if (!settings.cloud.gdrive.enabled) {
@@ -94,6 +111,28 @@ export function QuickAccessBar() {
       toast.error(error.message);
     } finally {
       statusTimer.current = setTimeout(() => setDriveStatus("idle"), 5000);
+    }
+  };
+
+  const installApp = async () => {
+    if (isInstalled) {
+      setInstallHelpOpen(true);
+      return;
+    }
+    if (!installPrompt) {
+      setInstallHelpOpen(true);
+      return;
+    }
+
+    try {
+      await installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === "accepted") toast.success("Sonexa is installing");
+    } catch (error) {
+      console.error("Sonexa installation prompt failed:", error);
+      toast.error("Unable to open the install prompt. Use your browser menu to install Sonexa.");
+    } finally {
+      clearInstallPrompt();
     }
   };
 
@@ -163,11 +202,12 @@ export function QuickAccessBar() {
             </DropdownMenu>
 
             <QuickButton
-              label="Desktop installation coming soon"
-              onClick={() => toast.info("Desktop installation will be available in a future update.")}
+              label={isInstalled ? "Sonexa is installed" : "Install Sonexa"}
+              onClick={installApp}
               testId="quick-install-button"
+              className={isInstalled ? "text-emerald-400" : ""}
             >
-              <Download className="h-4 w-4" />
+              {isInstalled ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
             </QuickButton>
             <span className="sr-only" role="status" aria-live="polite">
               {driveStatus === "backing-up" ? "Backing up to Google Drive" : driveStatus === "complete" ? "Google Drive backup complete" : driveStatus === "error" ? "Google Drive backup failed" : ""}
@@ -187,6 +227,25 @@ export function QuickAccessBar() {
               </div>
             </DialogContent>
           )}
+        </Dialog>
+
+        <Dialog open={installHelpOpen} onOpenChange={setInstallHelpOpen}>
+          <DialogContent className="max-w-md border-[#2E3548] bg-[#0B0D12] p-5 sm:p-6" data-testid="install-help-dialog">
+            <DialogHeader className="pr-8">
+              <DialogTitle className="font-display">{isInstalled ? "Sonexa is installed" : "Install Sonexa on desktop"}</DialogTitle>
+              <DialogDescription>
+                {isInstalled
+                  ? "You can open Sonexa from your desktop or applications list."
+                  : "Install Sonexa from your browser to open it in its own desktop window."}
+              </DialogDescription>
+            </DialogHeader>
+            {!isInstalled && (
+              <div className="space-y-3 text-sm text-slate-300">
+                <p>In Chrome or Edge, open the browser menu and choose <strong>Install Sonexa</strong> or <strong>Install this site as an app</strong>.</p>
+                <p>In Safari on macOS, choose <strong>File → Add to Dock</strong>.</p>
+              </div>
+            )}
+          </DialogContent>
         </Dialog>
       </>
     </TooltipProvider>
