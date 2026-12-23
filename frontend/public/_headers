@@ -4,7 +4,7 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=()
 
-/service-worker.js
+/sonexa-pwa-worker.js
   Cache-Control: no-cache
 
 /manifest.json

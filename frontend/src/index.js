@@ -6,7 +6,7 @@ import App from "@/App";
 
 if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register(`${process.env.PUBLIC_URL}/service-worker.js`).catch((error) => {
+    navigator.serviceWorker.register(`${process.env.PUBLIC_URL}/sonexa-pwa-worker.js`).catch((error) => {
       console.error("Sonexa service worker registration failed:", error);
     });
   });
