@@ -46,3 +46,38 @@
 .doc-md th { background: #1a1e2b; color: #f8fafc; }
 .doc-md a { color: #818cf8; text-decoration: underline; }
 .doc-md > *:first-child { margin-top: 0; }
+.doc-print-title { display: none; }
+
+@media print {
+  @page { margin: 18mm; }
+  body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  [data-testid="doc-viewer-content"],
+  [data-testid="doc-viewer-content"] * { visibility: visible !important; }
+  [data-testid="doc-viewer-content"] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111827 !important;
+  }
+  [data-testid="doc-viewer-content"] h1,
+  [data-testid="doc-viewer-content"] h2,
+  [data-testid="doc-viewer-content"] h3,
+  [data-testid="doc-viewer-content"] strong,
+  [data-testid="doc-viewer-content"] th { color: #111827 !important; }
+  [data-testid="doc-viewer-content"] .doc-print-title { display: block !important; }
+  [data-testid="doc-viewer-content"] a { color: #1d4ed8 !important; }
+  [data-testid="doc-viewer-content"] code,
+  [data-testid="doc-viewer-content"] th { background: #f1f5f9 !important; }
+  [data-testid="doc-viewer-content"] th,
+  [data-testid="doc-viewer-content"] td { border-color: #cbd5e1 !important; }
+  [data-testid="doc-viewer-toolbar"],
+  [data-testid="doc-edit-textarea"] { display: none !important; }
+}

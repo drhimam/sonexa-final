@@ -6,6 +6,8 @@ Live site: <https://sonexa.app/>
 
 The workspace quick-access bar opens cloud, local-storage, and AI/transcription setup in dialogs. Its Google Drive shortcut opens setup until connected, then starts a backup; the desktop install shortcut is a placeholder for future install support.
 
+Saved session documents open in the **Saved docs** tab, where they can be read in focus mode, shared, or downloaded as Markdown, text, or PDF.
+
 ## Project layout
 
 - `frontend/` — React single-page application.

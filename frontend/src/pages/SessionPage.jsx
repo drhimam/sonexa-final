@@ -48,6 +48,7 @@ export default function SessionPage() {
   const [time, setTime] = useState(0);
   const [tab, setTab] = useState("transcript");
   const [viewDocId, setViewDocId] = useState(null);
+  const [savedDocId, setSavedDocId] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [jumpTo, setJumpTo] = useState(null);
   const autoRan = useRef(false);
@@ -55,6 +56,7 @@ export default function SessionPage() {
   useEffect(() => {
     setTab("transcript");
     setViewDocId(null);
+    setSavedDocId(null);
     setTime(0);
     setJumpTo(null);
     autoRan.current = false;
@@ -72,8 +74,8 @@ export default function SessionPage() {
       if (audioRef.current) audioRef.current.currentTime = +t;
     }
     if (doc) {
-      setViewDocId(doc);
-      setTab("document");
+      setSavedDocId(doc);
+      setTab("saved");
     }
     if (tabParam) setTab(tabParam);
     const next = new URLSearchParams(params);
@@ -253,7 +255,7 @@ export default function SessionPage() {
         <TabsContent value="enhanced" className="mt-4 rounded-xl border border-[#2E3548] bg-[#12151E]"><EnhancedPane session={session} /></TabsContent>
         <TabsContent value="document" className="mt-4 rounded-xl border border-[#2E3548] bg-[#12151E]"><DocumentPane session={session} viewDocId={viewDocId} setViewDocId={setViewDocId} /></TabsContent>
         <TabsContent value="chat" className="mt-4 rounded-xl border border-[#2E3548] bg-[#12151E]"><ChatPane session={session} /></TabsContent>
-        <TabsContent value="saved" className="mt-4 rounded-xl border border-[#2E3548] bg-[#12151E]"><SavedDocs sessionId={id} onOpen={(docId) => { setViewDocId(docId); setTab("document"); }} /></TabsContent>
+        <TabsContent value="saved" className="mt-4 rounded-xl border border-[#2E3548] bg-[#12151E]"><SavedDocs sessionId={id} selectedDocId={savedDocId} setSelectedDocId={setSavedDocId} onOpen={() => setTab("saved")} /></TabsContent>
       </Tabs>
 
       <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Delete this session?" description="Audio, transcript, chat and documents will be permanently removed from this device." onConfirm={() => deleteSession(id).then(() => navigate("/app"))} />
