@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Download, Upload, Lock, Loader2, Trash2 } from "lucide-react";
+import { Download, Lock, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { db } from "@/lib/db";
 import { buildBackup, restoreBackup, clearAll } from "@/lib/backup";
@@ -127,12 +128,17 @@ export function StorageSettings() {
           <Button onClick={exportDb} disabled={busy} className="bg-indigo-600 hover:bg-indigo-500" data-testid="export-db-backup-btn">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}{withAudio ? "Export complete backup" : "Export backup without media"}
           </Button>
-          <Button asChild variant="secondary" className={busy ? "pointer-events-none opacity-50" : ""} data-testid="import-db-backup-btn">
-            <label htmlFor="import-db-backup-input" aria-disabled={busy}>
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Restore from backup file
-            </label>
-          </Button>
-          <input id="import-db-backup-input" ref={fileRef} type="file" accept="application/json,.json" className="sr-only" disabled={busy} onChange={(e) => e.target.files?.[0] && importDb(e.target.files[0])} data-testid="import-db-backup-input" />
+          <Input
+            ref={fileRef}
+            id="import-db-backup-input"
+            type="file"
+            accept="application/json,.json"
+            disabled={busy}
+            className="max-w-lg cursor-pointer"
+            onClick={() => setRestoreStatus({ kind: "loading", message: "Choose a Sonexa backup JSON file to restore." })}
+            onChange={(e) => e.target.files?.[0] && importDb(e.target.files[0])}
+            data-testid="import-db-backup-input"
+          />
         </div>
         {restoreStatus && (
           <p
