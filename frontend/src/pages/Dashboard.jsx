@@ -65,10 +65,13 @@ export default function Dashboard() {
 
   const searching = q.trim().length > 0;
   const visibleFolders = searching ? folders.filter((f) => grouped[f.id]?.length || f.name.includes(q.trim().toUpperCase())) : folders;
+  const allExpanded = visibleFolders.length > 0 && visibleFolders.every((f) => searching ? open[f.id] !== false : !!open[f.id]);
+  const setAll = (expanded) => setOpen((current) => ({
+    ...current,
+    ...Object.fromEntries(visibleFolders.map((f) => [f.id, expanded])),
+  }));
   const totalDur = sessions.reduce((a, s) => a + (s.duration || 0), 0);
   const docTotal = Object.values(docCounts).reduce((a, b) => a + b, 0);
-  const setAll = (v) => setOpen(Object.fromEntries(folders.map((f) => [f.id, v])));
-
   const addFolder = async (name) => {
     try {
       await createFolder(name);
@@ -109,8 +112,18 @@ export default function Dashboard() {
             <SelectItem value="longest">Longest</SelectItem>
           </SelectContent>
         </Select>
-        <Button variant="ghost" className="h-10" onClick={() => setAll(true)} data-testid="expand-all-btn"><ChevronsUpDown className="mr-1.5 h-4 w-4" />Expand all</Button>
-        <Button variant="ghost" className="h-10" onClick={() => setAll(false)} data-testid="collapse-all-btn"><ChevronsDownUp className="mr-1.5 h-4 w-4" />Collapse all</Button>
+        <Button
+          variant="ghost"
+          className="h-10"
+          onClick={() => setAll(!allExpanded)}
+          aria-label={allExpanded ? "Collapse all folders" : "Expand all folders"}
+          aria-pressed={allExpanded}
+          disabled={visibleFolders.length === 0}
+          data-testid="toggle-all-folders-btn"
+        >
+          {allExpanded ? <ChevronsDownUp className="mr-1.5 h-4 w-4" /> : <ChevronsUpDown className="mr-1.5 h-4 w-4" />}
+          {allExpanded ? "Collapse all" : "Expand all"}
+        </Button>
         <Button variant="secondary" className="h-10 border border-[#2E3548]" onClick={() => setNewFolder(true)} data-testid="new-folder-btn"><FolderPlus className="mr-1.5 h-4 w-4" />New folder</Button>
       </div>
 
@@ -122,8 +135,8 @@ export default function Dashboard() {
             folders={folders}
             sessions={grouped[f.id] || []}
             docCounts={docCounts}
-            open={searching || !!open[f.id]}
-            onToggle={() => setOpen((o) => ({ ...o, [f.id]: !o[f.id] }))}
+            open={searching ? open[f.id] !== false : !!open[f.id]}
+            onToggle={() => setOpen((o) => ({ ...o, [f.id]: searching ? o[f.id] === false : !o[f.id] }))}
             delay={i * 40}
           />
         ))}
